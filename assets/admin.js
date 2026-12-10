@@ -18,6 +18,7 @@ import { renderHome } from './home.js?v=2026-10-19g';
 import { renderBilling } from './billing.js?v=2026-10-19g';
 import { renderStudio } from './studio.js?v=2026-10-19g';
 import { renderProspection } from './prospection.js?v=2026-11-17a';
+import { renderAnnouncements } from './annonces.js?v=2026-12-10a';
 
 const REASONS = {
   fraud: 'Arnaque ou tentative de fraude',
@@ -128,7 +129,9 @@ const ACTIONS = {
   studio_invoice: 'Facture sites web',
   studio_contract: 'Contrat sites web',
   // L'onglet Prospection (31/10/2026).
-  prospection: 'Prospection'
+  prospection: 'Prospection',
+  // L'onglet Annonces (10/12/2026).
+  announcement: 'Annonce aux membres'
 };
 // Les champs d'une fiche boutique corrigés dans la console, nommés en français
 // dans le journal : le serveur y écrit les clés de l'API.
@@ -171,7 +174,7 @@ const pill = (map, key) => {
 const shortId = (id) => '#' + String(id).slice(-6).toUpperCase();
 
 // Le nom de chaque section, dans l'en-tête et la barre d'onglets du téléphone.
-const SECTIONS = { home: 'Accueil', users: 'Utilisateurs', revenue: 'Revenus', billing: 'Facturation', studio: 'Sites web', prospection: 'Prospection', reports: 'Signalements', support: 'Support', venues: 'Boutiques', ideas: 'Idées', agent: 'Agent', journal: 'Journal', data: 'Data', sources: 'Sources', beta: 'Bêta', todo: 'Todo', audience: 'Audience', crashes: 'Plantages', more: 'Plus' };
+const SECTIONS = { home: 'Accueil', users: 'Utilisateurs', revenue: 'Revenus', billing: 'Facturation', studio: 'Sites web', prospection: 'Prospection', reports: 'Signalements', support: 'Support', announcements: 'Annonces', venues: 'Boutiques', ideas: 'Idées', agent: 'Agent', journal: 'Journal', data: 'Data', sources: 'Sources', beta: 'Bêta', todo: 'Todo', audience: 'Audience', crashes: 'Plantages', more: 'Plus' };
 
 // Icônes en trait, même famille que celles de l'app (épaisseur 2, bouts ronds).
 const ICONS = {
@@ -197,8 +200,10 @@ const ICONS = {
   chevron: 'M9 6l6 6-6 6',
   back: 'M15 6l-6 6 6 6',
   revenue: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  // Une cloche, pour les annonces aux membres.
+  announcements: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0',
   // Un porte-voix, pour la prospection des boutiques.
-  prospection: 'M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1ZM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11',
+  prospection:'M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1ZM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11',
   // Un globe, pour l'activité sites web de l'EI.
   studio: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z',
   // Un reçu, pour la facturation des partenaires.
@@ -1902,6 +1907,10 @@ function detailText(a) {
       (d.venue_name ? ' · ' + d.venue_name : '') + (d.force ? ' · malgré une boutique ressemblante' : '') +
       (d.key ? ' · ' + d.key : '') + (d.value ? ' · ' + d.value : '') + (d.step === 'import' ? ' · ' + (d.created || 0) + ' créée(s), ' + (d.updated || 0) + ' mise(s) à jour' : '') +
       (d.step === 'settings' && typeof d.sending_enabled === 'boolean' ? ' · envoi ' + (d.sending_enabled ? 'allumé' : 'éteint') : '');
+    // L'onglet Annonces : le geste, le titre, et pour une programmation l'heure et le nombre de membres.
+    case 'announcement': return ({ create: 'Brouillon créé', edit: 'Brouillon modifié', test: 'Essai sur son compte', schedule: 'Programmée', unschedule: 'Repassée en brouillon', cancel: 'Annulée' }[d.step] || d.step) +
+      (d.title ? ' · « ' + d.title + ' »' : '') +
+      (d.step === 'schedule' && d.send_at ? ' · ' + dateTimeShort(d.send_at) + (Number.isInteger(d.recipients) ? ' · ' + d.recipients + ' membre' + (d.recipients > 1 ? 's' : '') : '') : '');
     default: return '';
   }
 }
@@ -1962,7 +1971,7 @@ function counts() {
 const NAV = [
   ['', [['home', 'h']]],
   ['Pilotage', [['todo', 't'], ['audience', 'a'], ['revenue', 'r'], ['billing', 'f']]],
-  ['Membres', [['users', 'u'], ['reports', 's'], ['support', 'p']]],
+  ['Membres', [['users', 'u'], ['reports', 's'], ['support', 'p'], ['announcements', 'n']]],
   ['Contenus', [['venues', 'b'], ['prospection', 'o'], ['ideas', 'i'], ['sources', 'c'], ['data', 'd']]],
   ['Outils', [['crashes', 'l'], ['agent', 'e'], ['journal', 'j'], ['beta', 'k']]],
   // L'activité de création de sites de l'EI, sans lien avec l'appli.
@@ -2054,7 +2063,7 @@ function goTo(tab) {
 // ces pages est affichée. Les badges des demandes de boutiques en attente, des idées jamais
 // ouvertes et des points rouges de Data remontent sur « Plus », faute de place
 // à eux.
-const MORE_TABS = ['todo', 'revenue', 'billing', 'studio', 'audience', 'venues', 'prospection', 'ideas', 'agent', 'journal', 'data', 'sources', 'crashes', 'beta'];
+const MORE_TABS = ['todo', 'revenue', 'billing', 'studio', 'audience', 'announcements', 'venues', 'prospection', 'ideas', 'agent', 'journal', 'data', 'sources', 'crashes', 'beta'];
 function bottomNav(openReports, pending) {
   const item = (id, badge, onclick) => el('button', {
     class: 'adm-nav-item', type: 'button', onclick: onclick || (() => goTo(id)),
@@ -2113,6 +2122,7 @@ function render() {
         : state.tab === 'agent' ? renderAgent()
           : state.tab === 'studio' ? renderStudio({ me: state.me, rerender: () => { if (state.tab === 'studio') render(); }, toast, ask })
           : state.tab === 'prospection' ? renderProspection({ me: state.me, rerender: () => { if (state.tab === 'prospection') render(); }, toast, ask, phone })
+          : state.tab === 'announcements' ? renderAnnouncements({ me: state.me, rerender: () => { if (state.tab === 'announcements') render(); }, toast, ask })
           : state.tab === 'billing' ? renderBilling({ me: state.me, rerender: () => { if (state.tab === 'billing') render(); }, toast, ask })
           : state.tab === 'revenue' ? renderRevenue({ users: state.users, phone, rerender: () => { if (state.tab === 'revenue') render(); }, toast, ask })
           : state.tab === 'data' ? renderData({ rerender: () => { if (state.tab === 'data') render(); }, toast, icon })
@@ -2133,7 +2143,7 @@ function render() {
   const title = wide && state.tab !== 'home' ? el('h1', { class: 'bz-h2 adm-section-title', text: SECTIONS[state.tab] }) : null;
   const tabs = phone || wide ? null : el('div', { class: 'bz-tabs', role: 'tablist', 'aria-label': 'Sections de la console', style: { marginBottom: '20px' } },
     tab('home'), tab('todo', c.todo), tab('users'), tab('revenue'), tab('billing'), tab('studio'), tab('audience'),
-    tab('reports', c.reports), tab('support', c.tickets), tab('venues', c.venues), tab('prospection'), tab('ideas', c.ideas),
+    tab('reports', c.reports), tab('support', c.tickets), tab('announcements'), tab('venues', c.venues), tab('prospection'), tab('ideas', c.ideas),
     tab('agent'), tab('journal'),
     tab('data', c.data, 'is-red'),
     // Le compteur dit combien de coupures sont en cours : en rouge, parce
@@ -2164,7 +2174,7 @@ function render() {
 const DEEP_LINK_KEY = 'boostz.adminDeepLink';
 // Les alertes sans fiche (pannes, remboursements, factures, plantages) mènent
 // à leur onglet : #data, #revenue, #billing, #studio, #crashes.
-const DEEP_TABS = { support: 'support', reports: 'reports', venues: 'venues', ideas: 'ideas', data: 'data', revenue: 'revenue', billing: 'billing', studio: 'studio', crashes: 'crashes', prospection: 'prospection' };
+const DEEP_TABS = { support: 'support', reports: 'reports', venues: 'venues', ideas: 'ideas', data: 'data', revenue: 'revenue', billing: 'billing', studio: 'studio', crashes: 'crashes', prospection: 'prospection', annonces: 'announcements' };
 
 function rememberDeepLink() {
   try { if (location.hash.length > 1) sessionStorage.setItem(DEEP_LINK_KEY, location.hash); } catch {}
