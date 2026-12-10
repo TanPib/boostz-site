@@ -18,7 +18,7 @@ import { renderHome } from './home.js?v=2026-10-19g';
 import { renderBilling } from './billing.js?v=2026-10-19g';
 import { renderStudio } from './studio.js?v=2026-10-19g';
 import { renderProspection } from './prospection.js?v=2026-11-17a';
-import { renderAnnouncements } from './annonces.js?v=2026-12-10a';
+import { renderAnnouncements } from './annonces.js?v=2026-12-10b';
 
 const REASONS = {
   fraud: 'Arnaque ou tentative de fraude',
@@ -1908,9 +1908,12 @@ function detailText(a) {
       (d.key ? ' · ' + d.key : '') + (d.value ? ' · ' + d.value : '') + (d.step === 'import' ? ' · ' + (d.created || 0) + ' créée(s), ' + (d.updated || 0) + ' mise(s) à jour' : '') +
       (d.step === 'settings' && typeof d.sending_enabled === 'boolean' ? ' · envoi ' + (d.sending_enabled ? 'allumé' : 'éteint') : '');
     // L'onglet Annonces : le geste, le titre, et pour une programmation l'heure et le nombre de membres.
-    case 'announcement': return ({ create: 'Brouillon créé', edit: 'Brouillon modifié', test: 'Essai sur son compte', schedule: 'Programmée', unschedule: 'Repassée en brouillon', cancel: 'Annulée' }[d.step] || d.step) +
+    case 'announcement':
+      if (d.step === 'settings') return 'Nouvelles extensions : notifications ' + (d.new_set_notifications ? 'activées' : 'arrêtées');
+      return ({ create: 'Brouillon créé', edit: 'Brouillon modifié', test: 'Essai sur son compte', schedule: d.repeat ? 'Répétée chaque semaine' : 'Programmée', unschedule: 'Repassée en brouillon', cancel: 'Annulée', stop: 'Répétition arrêtée' }[d.step] || d.step) +
       (d.title ? ' · « ' + d.title + ' »' : '') +
-      (d.step === 'schedule' && d.send_at ? ' · ' + dateTimeShort(d.send_at) + (Number.isInteger(d.recipients) ? ' · ' + d.recipients + ' membre' + (d.recipients > 1 ? 's' : '') : '') : '');
+      (d.step === 'schedule' && d.send_at ? ' · ' + dateTimeShort(d.send_at) + (Number.isInteger(d.recipients) ? ' · ' + d.recipients + ' membre' + (d.recipients > 1 ? 's' : '') : '') : '') +
+      (d.step === 'stop' && Number.isInteger(d.sends) ? ' · après ' + d.sends + ' envoi' + (d.sends > 1 ? 's' : '') : '');
     default: return '';
   }
 }
