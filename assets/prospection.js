@@ -272,7 +272,7 @@ function sendingCard(ctx, canWrite) {
       el('span', { text: 'Expéditeur : ' + s.sender_name + (s.sender_address ? ' <' + s.sender_address + '>' : '') }),
       el('span', { text: 'Réponses lues : ' + (s.replies_checked_at ? dateTimeShort(s.replies_checked_at) : 'jamais') }),
       s.mail_configured ? btn('Lire les réponses maintenant', () => act('poll', () => call('/admin/prospection/poll', { method: 'POST' }), ctx, (r) => r.read + ' e-mail(s) lu(s), ' + r.matched + ' réponse(s) de boutiques.'), { disabled: pr.busy.has('poll') }) : null),
-    s.last_error ? el('p', { class: 'bz-tiny', style: { color: 'var(--soft-red-text)', margin: '6px 0 0' }, text: 'Dernière erreur : ' + s.last_error }) : null,
+    s.last_error ? el('p', { class: 'bz-tiny', style: { color: 'var(--soft-red-text)', margin: '6px 0 0' }, text: 'Dernière erreur' + (s.last_error_at ? ' (' + dateTimeShort(s.last_error_at) + ')' : '') + ' : ' + s.last_error }) : null,
     el('h3', { class: 'bz-h3', style: { marginTop: '12px' }, text: 'Prochains envois' }),
     queue);
 }
