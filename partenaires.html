@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B0812">
+<title>Partenaires BoostZ</title>
+<meta name="description" content="Les boutiques partenaires qui accueillent les échanges des collectionneurs BoostZ, et les entreprises du TCG qui travaillent avec nous.">
+<link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/assets/vitrine/icone-app-180.png">
+<link rel="preload" href="/assets/fonts/outfit-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/exo-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/vitrine.css?v=2026-12-16a">
+<style>
+  /* LA PAGE PARTENAIRES (16/12/2026). Les boutiques partenaires sur une carte
+     de France en trois niveaux (région, département, boutiques) avec une
+     recherche, puis les partenaires services. Les boutiques sont lues sur le
+     serveur (GET /site/partners) par assets/page-partenaires.js. */
+  .pt{max-width:1080px;margin:0 auto}
+  .pt-hero{text-align:center;padding-top:48px;max-width:720px;margin:0 auto}
+  .pt-hero .h1{font-size:44px;margin:18px 0 0}
+  .pt-hero .p{max-width:560px;margin:18px auto 0}
+  .pt-figs{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:28px}
+  .pt-fig{padding:12px 20px;border-radius:16px;border:3px solid #F5F2FB;background:#1D1730;box-shadow:5px 5px 0 #05040A;text-align:left}
+  .pt-fig b{display:block;font-family:Outfit,sans-serif;font-weight:800;font-size:30px;line-height:1;color:#fff}
+  .pt-fig span{font-family:"DM Sans",sans-serif;font-weight:700;font-size:12.5px;color:#BFB9CB}
+  .pt-sec{margin-top:80px}
+  .pt-sec-head{display:flex;flex-direction:column;gap:10px}
+  .pt-sec-head .h{font-size:34px;margin:0}
+  .pt-pro{display:grid;grid-template-columns:1fr;gap:22px;padding:24px;border-radius:24px;margin-top:22px}
+  .pt-pro-logo{width:88px;height:88px;border-radius:20px;border:3px solid #F5F2FB;background:#fff;display:flex;align-items:center;justify-content:center;font-family:Outfit,sans-serif;font-weight:800;font-size:15px;color:#1A1225;text-align:center;line-height:1.05;box-shadow:4px 4px 0 #05040A}
+  .pt-tag{display:inline-block;margin-top:10px;padding:3px 10px;border-radius:999px;background:rgba(255,164,92,.15);border:2px solid rgba(255,164,92,.5);color:#FFA45C;font-family:"DM Sans",sans-serif;font-weight:700;font-size:12px;letter-spacing:.06em}
+  .pt-pro ul{margin:14px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
+  .pt-pro li{display:flex;gap:10px;font-size:15px;color:#D7CCEC;line-height:1.45}
+  .pt-pro li::before{content:"✓";color:#5FD3A3;font-weight:800}
+  .pt-cta{display:grid;grid-template-columns:1fr;gap:18px;margin-top:80px}
+  .pt-cta-card{padding:24px;border-radius:24px}
+  .pt-cta-card .h{font-size:24px;margin:0}
+  .pt-cta-card .p{margin:10px 0 18px}
+  .btn.is-dark{background:#2A2140}
+  .pt-note{margin:10px 0 0;font-size:12px;color:#A8A2B8;font-family:"DM Sans",sans-serif;font-weight:700;letter-spacing:.06em}
+  .pt-mapwrap{display:grid;grid-template-columns:1fr;gap:22px;margin-top:26px;align-items:start}
+  .pt-crumbs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:34px;font-family:"DM Sans",sans-serif;font-weight:700;font-size:14px;color:#A8A2B8}
+  .pt-crumbs button{border:0;background:none;color:#C4B5FD;font:inherit;cursor:pointer;padding:4px 6px;border-radius:8px}
+  .pt-crumbs button:hover{background:rgba(196,181,253,.12)}
+  .pt-crumbs b{color:#fff;padding:4px 6px}
+  .pt-map{position:relative;margin-top:6px}
+  .pt-map svg{display:block;width:100%;height:auto;touch-action:manipulation}
+  .pt-reg,.pt-dep{stroke:#F5F2FB;stroke-linejoin:round;cursor:pointer;transition:fill .2s,opacity .3s}
+  .pt-reg{fill:#211846}.pt-reg.has{fill:#3A2580}.pt-reg:hover{fill:#5B3BC4}
+  .pt-reg.is-dim{opacity:.18;pointer-events:none}.pt-reg.is-open{opacity:0;pointer-events:none}
+  .pt-dep{fill:#241A4D}.pt-dep.has{fill:#2F7F86}.pt-dep:hover{fill:#3FA7AE}
+  .pt-dep.is-dim{opacity:.3}.pt-dep.is-open{fill:#2A1E58}
+  .pt-shape-dots{fill:url(#ptDots);pointer-events:none}
+  .pt-badge{cursor:pointer}
+  .pt-badge circle{fill:#5FDCDC;stroke:#F5F2FB}
+  .pt-badge text{font-family:Outfit,sans-serif;font-weight:800;fill:#0B0812;pointer-events:none}
+  .pt-pin{cursor:pointer}
+  .pt-drop{fill:#5FDCDC;stroke:#F5F2FB;transition:fill .2s}
+  .pt-pin.is-on .pt-drop,.pt-pin:hover .pt-drop{fill:#FFA45C}
+  .pt-pin text{font-family:Outfit,sans-serif;font-weight:800;fill:#0B0812;pointer-events:none}
+  .pt-label rect{fill:#F5F2FB;stroke:#05040A}
+  .pt-label text{fill:#1A1225 !important;font-family:"DM Sans",sans-serif !important;font-weight:700 !important}
+  .pt-hint{position:absolute;right:2%;bottom:2%;margin:0;padding:6px 12px;border-radius:12px;background:#1D1730;border:2px solid rgba(255,255,255,.16);font-family:"DM Sans",sans-serif;font-weight:700;font-size:12.5px;color:#D7CCEC}
+  .pt-side{display:flex;flex-direction:column;gap:12px}
+  .pt-search{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;border:3px solid #F5F2FB;background:#1D1730;box-shadow:4px 4px 0 #05040A}
+  .pt-search input{flex:1;min-width:0;border:0;background:none;color:#fff;font-family:"DM Sans",sans-serif;font-weight:700;font-size:15px;outline:none}
+  .pt-search input::placeholder{color:#8C85A0}
+  .pt-scope{margin:4px 0 0;font-family:"DM Sans",sans-serif;font-weight:700;font-size:13px;color:#A8A2B8}
+  .pt-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;max-height:640px;overflow:auto}
+  .pt-item{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:16px;border:3px solid rgba(255,255,255,.12);background:#1D1730;cursor:pointer;transition:border-color .15s}
+  .pt-item:hover{border-color:rgba(95,220,220,.6)}.pt-item.is-on{border-color:#FFA45C}
+  .pt-ico{flex:none;width:30px;height:30px;border-radius:50%;background:#5FDCDC;border:3px solid #F5F2FB;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+  .pt-item.is-on .pt-ico{background:#FFA45C}
+  .pt-ico.is-logo{width:44px;height:44px;border-radius:12px;background:#fff;padding:3px}
+  .pt-item.is-on .pt-ico.is-logo{background:#fff;border-color:#FFA45C}
+  .pt-ico img{display:block;width:100%;height:100%;object-fit:contain;border-radius:8px}
+  .pt-pro-logo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:17px}
+  .pt-figs[hidden]{display:none}
+  .pt-item b{display:block;font-family:Outfit,sans-serif;font-weight:800;font-size:17px;color:#fff}
+  .pt-item div>span{display:block;font-family:"DM Sans",sans-serif;font-weight:700;font-size:13px;color:#BFB9CB;margin-top:2px}
+  .pt-item .pt-links{display:flex !important;gap:14px;margin-top:6px}
+  .pt-item .pt-links a{font-family:"DM Sans",sans-serif;font-weight:700;font-size:13px;color:#C4B5FD;text-decoration:none}
+  .pt-item .pt-links a.is-muted{color:#A8A2B8}
+  .pt-empty{padding:16px;border-radius:16px;border:2px dashed rgba(255,255,255,.2);color:#BFB9CB;font-family:"DM Sans",sans-serif;font-weight:700;font-size:14px;line-height:1.5}
+  .pt-empty a{color:#5FDCDC}
+  @media (min-width:1000px){.pt-mapwrap{grid-template-columns:1.55fr 1fr}}
+  @media (min-width:700px){.pt-cta{grid-template-columns:1fr 1fr}}
+  @media (min-width:1000px){
+    .pt-hero .h1{font-size:62px}
+    .pt-pro{grid-template-columns:auto 1fr auto;align-items:start}
+  }
+</style>
+</head>
+<body>
+<div class="pg">
+<header class="in" style="display:flex;align-items:center;justify-content:space-between;padding-top:16px;z-index:3">
+<a href="/" aria-label="BoostZ, accueil" class="wm" style="font-size:26px"><span class="word" style="color:#fff">boost</span><span class="zz"><span class="word g" style="left:-0.59em;color:#3AA9FF;opacity:.12">Z</span><span class="word g" style="left:-0.39em;color:#8B3DFF;opacity:.2">Z</span><span class="word g" style="left:-0.185em;color:#FF4FA0;opacity:.3">Z</span><span class="word grad" style="position:relative">Z</span></span></a>
+</header>
+<main class="in"><div class="pt">
+
+<section class="pt-hero" aria-labelledby="titre">
+  <p class="kick" style="color:#5FDCDC">Partenaires</p>
+  <h1 id="titre" class="h h1">Ils font vivre<br><span class="acc">les échanges.</span></h1>
+  <p class="p">Chaque boutique partenaire accueille tes rendez-vous de troc aux heures qu'elle indique dans l'appli, et y publie ses tournois et évènements. À leurs côtés, les entreprises du TCG qui travaillent avec nous.</p>
+  <div class="pt-figs" id="ptFigs" hidden>
+    <div class="pt-fig"><b id="ptNShops"></b><span id="ptNShopsL">boutiques partenaires</span></div>
+    <div class="pt-fig"><b id="ptNRegs"></b><span id="ptNRegsL">régions</span></div>
+    <div class="pt-fig"><b>1</b><span>partenaire services</span></div>
+  </div>
+</section>
+
+<section class="pt-sec" aria-labelledby="boutiques">
+  <div class="pt-sec-head">
+    <p class="kick" style="color:#5FDCDC">01 · Boutiques partenaires</p>
+    <h2 id="boutiques" class="h">Où échanger tes cartes</h2>
+    <p class="p" style="max-width:640px">Touche une région, puis un département, ou cherche directement une boutique ou une ville.</p>
+  </div>
+  <div class="pt-mapwrap">
+  <div class="pt-mapcol">
+    <nav class="pt-crumbs" id="ptCrumbs" aria-label="Niveau de la carte"></nav>
+    <div class="pt-map">
+      <svg id="ptSvg" viewBox="-30 -30 1060 1030" role="img" aria-label="Carte de France des boutiques partenaires BoostZ">
+        <defs><pattern id="ptDots" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#C4B5FD" opacity=".18"/></pattern></defs>
+        <g id="ptShadow"></g><g id="ptRegions"></g><g id="ptDeps"></g><g id="ptBadges"></g><g id="ptPins"></g>
+      </svg>
+      <p class="pt-hint" id="ptHint">Touche une région</p>
+    </div>
+  </div>
+  <aside class="pt-side">
+    <label class="pt-search"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A8A2B8" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="ptQ" type="search" placeholder="Boutique, ville, département…" aria-label="Chercher une boutique partenaire"></label>
+    <p class="pt-scope" id="ptScope"></p>
+    <ol class="pt-list" id="ptList" aria-live="polite"></ol>
+  </aside>
+</div>
+<p class="pt-note">RÉGION › DÉPARTEMENT › BOUTIQUES · MISE À JOUR DEPUIS L'APPLI</p>
+</section>
+
+<section class="pt-sec" aria-labelledby="pros">
+  <div class="pt-sec-head">
+    <p class="kick" style="color:#FFA45C">02 · Partenaires services</p>
+    <h2 id="pros" class="h">Pour prendre soin de tes cartes</h2>
+  </div>
+  <article class="st pt-pro">
+    <div class="pt-pro-logo"><img src="/assets/partenaires/fixmycard.png" alt="Logo Fix My Card" width="82" height="82" loading="lazy" decoding="async"></div>
+    <div>
+      <h3 class="h" style="font-size:24px;margin:0">Fix My Card</h3>
+      <span class="pt-tag">NETTOYAGE ET RESTAURATION</span>
+      <p class="p" style="margin:12px 0 0">Restauration professionnelle de cartes à collectionner.</p>
+      <ul>
+        <li>Après ton analyse d'état dans BoostZ, tu sais quels défauts se travaillent.</li>
+      </ul>
+    </div>
+    <a class="btn" href="https://fixmycard.fr" target="_blank" rel="noopener" style="align-self:center">Découvrir Fix My Card ↗</a>
+  </article>
+</section>
+
+<section class="pt-cta" aria-label="Devenir partenaire">
+  <div class="st pt-cta-card">
+    <p class="kick" style="color:#5FDCDC">Tu tiens une boutique&nbsp;?</p>
+    <h2 class="h">Deviens boutique partenaire</h2>
+    <p class="p">Gratuit jusqu'au 31&nbsp;décembre 2027. Ta fiche en tête de liste, tes événements dans l'appli, et les collectionneurs de ton département qui passent te voir.</p>
+    <a class="btn" href="/conditions-boutiques.html">Voir les conditions</a>
+  </div>
+  <div class="st pt-cta-card">
+    <p class="kick" style="color:#FFA45C">Une entreprise du TCG&nbsp;?</p>
+    <h2 class="h">Travaillons ensemble</h2>
+    <p class="p">Restauration, gradation, protection, événements&nbsp;: si ton service aide les collectionneurs, écris-nous.</p>
+    <a class="btn is-dark" href="mailto:boostz.info@gmail.com">boostz.info@gmail.com</a>
+  </div>
+</section>
+
+</div></main>
+<footer class="legal" style="margin-top:80px;border-top:1px solid rgba(255,255,255,.08)">
+<div class="in" style="padding-top:28px;padding-bottom:36px;font-size:13px;color:#A8A2B8">
+<nav aria-label="Liens du site" style="display:flex;flex-wrap:wrap;gap:12px 24px;font-family:'DM Sans',sans-serif;font-weight:700">
+<a href="/partenaires.html">Nos partenaires</a><a href="/">Accueil</a><a href="/mentions-legales.html">Mentions légales</a><a href="/cgu.html">CGU</a><a href="/confidentialite.html">Politique de confidentialité</a><a href="/support.html">Contacter le support</a>
+</nav>
+<p style="margin:20px 0 0;font-size:12px;line-height:1.6">Éditeur&nbsp;: Tanguy Pibarot, entrepreneur individuel (EI), nom commercial BoostZ, 47 rue Vivienne, 75002 Paris.</p>
+<p style="margin:12px 0 0;font-size:12px">© 2026 BoostZ</p>
+</div>
+</footer>
+</div>
+<script type="module" src="/assets/page-partenaires.js?v=2026-12-16a"></script>
+</body>
+</html>

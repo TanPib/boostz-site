@@ -406,7 +406,7 @@ async function loadFigures() {
     const poser = (id, n, un, plusieurs) => {
       $(id).textContent = nombre(n);
       $(id + '-l').textContent = n > 1 ? plusieurs : un;
-      $(id).parentElement.hidden = n === 0;
+      $(id).closest('li').hidden = n === 0;
     };
     poser('hnum-users', f.users, 'utilisateur', 'utilisateurs');
     poser('hnum-shops', f.partner_venues, 'boutique partenaire', 'boutiques partenaires');
