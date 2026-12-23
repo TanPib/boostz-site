@@ -1,2 +1,2 @@
-import { start } from './admin.js?v=2026-12-10c';
+import { start } from './admin.js?v=2026-12-23a';
 start();
