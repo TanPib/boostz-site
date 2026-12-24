@@ -17,7 +17,7 @@ import { renderCrashes } from './plantages.js?v=2026-10-19j';
 import { renderHome } from './home.js?v=2026-10-19g';
 import { renderBilling } from './billing.js?v=2026-10-19g';
 import { renderStudio } from './studio.js?v=2026-10-19g';
-import { renderProspection } from './prospection.js?v=2026-12-10c';
+import { renderProspection } from './prospection.js?v=2026-12-24';
 import { renderAnnouncements } from './annonces.js?v=2026-12-10b';
 
 const REASONS = {
@@ -375,9 +375,21 @@ const DECISION_NOTE = 'Le membre reçoit la décision dans l’application et pa
 const MODERATED = ['forum_thread', 'forum_message', 'place_review', 'place_message', 'news_comment', 'exchange_review'];
 
 // ---------- Chargements ----------
+// Un garde-fou, pas une limite attendue : quarante pages.
+const MAX_USERS = 20000;
 async function loadUsers() {
-  const data = await call('/admin/users?limit=500');
-  state.users = data.users;
+  // Tous les comptes, page après page : la recherche, les filtres et l'onglet
+  // Revenus travaillent sur la liste entière. Jusqu'au 24/12/2026 elle s'arrêtait
+  // aux 500 plus récents. Un serveur d'avant ne rend pas `next_cursor` : une page.
+  const byId = new Map();
+  let data;
+  let cursor = null;
+  do {
+    data = await call('/admin/users?limit=500' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : ''));
+    for (const u of data.users) byId.set(u.id, u);
+    cursor = data.next_cursor || null;
+  } while (cursor && byId.size < MAX_USERS);
+  state.users = [...byId.values()];
   state.adminCount = data.admin_count;
   state.superCount = data.super_admin_count;
 }

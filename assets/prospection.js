@@ -247,6 +247,7 @@ function sendingCard(ctx, canWrite) {
   const state = !s.mail_configured ? ['is-red', 'La boîte Gmail n’est pas branchée sur le serveur : rien ne peut partir. Il manque PROSPECTION_GMAIL_USER et PROSPECTION_GMAIL_APP_PASSWORD sur Render.']
     : s.paused_reason ? ['is-red', 'En pause : ' + s.paused_reason]
       : !s.sending_enabled ? ['is-grey', 'Envoi automatique éteint. Les e-mails ne partent qu’à la main, depuis la fiche d’une boutique.']
+        : d.replies && !d.replies.ok ? ['is-red', 'Envoi automatique arrêté : ' + d.replies.reason + ' Il repartira seul à la prochaine lecture complète.']
         : !d.window.open ? ['is-amber', 'Envoi automatique allumé, hors plage : ' + d.window.reason]
           : !d.budget.ok ? ['is-amber', 'Envoi automatique allumé, en attente : ' + d.budget.reason]
             : ['is-green', 'Envoi automatique allumé : un e-mail toutes les ' + Math.floor(60 / s.hourly_cap) + ' minutes au plus.'];
