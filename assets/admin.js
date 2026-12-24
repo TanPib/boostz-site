@@ -69,7 +69,8 @@ const AGENT_REASONS = {
   delai: 'Délai dépassé',
   quota: 'Anthropic surchargé ou à court de crédit',
   erreur: 'Erreur serveur',
-  reponse_invalide: 'Réponse du modèle illisible'
+  reponse_invalide: 'Réponse du modèle illisible',
+  sans_accord: 'Le membre a refusé l’aide d’une IA'
 };
 // Ce qu'il y a à faire quand une raison revient. Les limites, elles, protègent
 // la facture et n'appellent aucune action.
@@ -105,6 +106,7 @@ const ACTIONS = {
   super_user: 'Super User',
   warn: 'Avertissement',
   delete_account: 'Suppression du compte',
+  birth_date: 'Date de naissance corrigée',
   report_status: 'Décision sur un signalement',
   venue_request: 'Demande de boutique',
   venue_partner: 'Partenaire',
@@ -284,7 +286,8 @@ function toast(text, type = 'ok') {
 }
 
 // ---------- Boîte de dialogue ----------
-// fields : [{ name, label, type: 'textarea'|'text'|'select', required, placeholder, options }]
+// fields : [{ name, label, type: 'textarea'|'text'|'select', required, placeholder, options, check }]
+// check(valeur) : le message à afficher si la saisie ne va pas, sinon null.
 // options (pour 'select') : [{ value, label }], la première choisie d'office.
 // confirmText : saisie exacte exigée avant d'activer le bouton.
 function ask({ title, text, fields = [], confirmLabel = 'Confirmer', tone = 'violet', confirmText = null }) {
@@ -330,6 +333,12 @@ function ask({ title, text, fields = [], confirmLabel = 'Confirmer', tone = 'vio
         values[f.name] = inputs[f.name].value.trim();
         if (f.required && !values[f.name]) {
           clear(error).append(el('div', { class: 'bz-msg is-err', text: f.label + ' : champ requis.' }));
+          inputs[f.name].focus();
+          return;
+        }
+        const wrong = f.check && f.check(values[f.name]);
+        if (wrong) {
+          clear(error).append(el('div', { class: 'bz-msg is-err', text: wrong }));
           inputs[f.name].focus();
           return;
         }
@@ -433,6 +442,29 @@ async function after(message, ...loaders) {
 // ---------- Gestes sur les comptes ----------
 const nameOf = (u) => u.pseudo || u.email || 'ce compte';
 
+// « 05/11/2009 » → « 2009-11-05 », ou null si ce jour n'existe pas.
+function isoFromFrench(text) {
+  const m = /^(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})$/.exec(text.trim());
+  if (!m) return null;
+  const [d, month, y] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  const day = new Date(Date.UTC(y, month - 1, d));
+  if (y < 1900 || day.getUTCMonth() !== month - 1 || day.getUTCDate() !== d) return null;
+  return day.toISOString().slice(0, 10);
+}
+
+// Ce que la correction change, d'après l'aperçu du serveur.
+function birthDateEffect({ effect, is_adult: adult, closes }) {
+  if (adult) return effect === 'to_adult' ? 'Le compte redevient majeur : échanges et achats se rouvrent. Le profil reste privé, le membre le rouvre lui-même.' : 'Le compte reste majeur : rien d’autre ne change.';
+  const count = (n, one, many) => n + ' ' + (n > 1 ? many : one);
+  const list = [
+    closes.was_public && 'le profil passe en privé',
+    closes.exchanges && count(closes.exchanges, 'échange en cours est annulé et l’autre membre prévenu', 'échanges en cours sont annulés et les autres membres prévenus'),
+    closes.listed && count(closes.listed, 'objet n’est plus proposé à l’échange', 'objets ne sont plus proposés à l’échange')
+  ].filter(Boolean);
+  return (effect === 'to_minor' ? 'Le compte devient mineur : échanges et achats se ferment.' : 'Le compte reste mineur.')
+    + (list.length ? ' De plus, ' + list.join(', ') + '.' : '');
+}
+
 async function run(fn) {
   try {
     await fn();
@@ -522,6 +554,31 @@ const userActs = {
     await call(`/admin/users/${u.id}/super-user`, { method: 'PATCH', body: { super_user: false } });
     await after('Super User retiré à ' + nameOf(u) + '.', loadUsers);
   }),
+  // CORRIGER UNE DATE DE NAISSANCE (24/12/2026) : l'appli la verrouille après
+  // l'inscription et renvoie au support. En deux temps : le serveur dit d'abord
+  // ce que la correction ferme, puis elle s'applique. La date en place n'est
+  // jamais affichée, et le journal ne garde que les âges.
+  birthDate: (u) => run(async () => {
+    const values = await ask({
+      title: 'Corriger la date de naissance de ' + nameOf(u),
+      fields: [
+        { name: 'date', label: 'Nouvelle date', required: true, placeholder: 'JJ/MM/AAAA', check: (v) => (isoFromFrench(v) ? null : 'Écris une date qui existe, au format JJ/MM/AAAA.') },
+        { name: 'reason', label: 'Motif (gardé au journal, sans écrire la date)', type: 'textarea', required: true, placeholder: 'Ex. : erreur de saisie signalée dans le ticket du 12/01.' }
+      ],
+      confirmLabel: 'Voir l’effet'
+    });
+    if (!values) return;
+    const birthDate = isoFromFrench(values.date);
+    const effect = await call(`/admin/users/${u.id}/birth-date`, { method: 'POST', body: { birth_date: birthDate, preview: true } });
+    const ok = await ask({
+      title: nameOf(u) + ' aura ' + effect.age + ' ans',
+      text: birthDateEffect(effect),
+      confirmLabel: 'Corriger la date', tone: effect.effect === 'none' ? 'violet' : 'red'
+    });
+    if (!ok) return;
+    await call(`/admin/users/${u.id}/birth-date`, { method: 'POST', body: { birth_date: birthDate, reason: values.reason } });
+    await after('Date de naissance de ' + nameOf(u) + ' corrigée.', loadUsers);
+  }),
   remove: (u) => run(async () => {
     const values = await ask({
       title: 'Supprimer le compte de ' + nameOf(u),
@@ -570,6 +627,7 @@ function userMenuItems(u) {
     if (u.super_user_since) items.push(superUserOff());
     else items.push(item('Passer Super User', 'green', () => userActs.superUserOn(u), superWhy || (!u.is_adult ? 'Compte mineur : le Pass est réservé aux majeurs.' : null)));
   }
+  if (u.birth_date_declared_at) items.push(item('Corriger la date de naissance', 'violet', () => userActs.birthDate(u), u.is_super_admin ? superWhy : null));
   if (!u.is_super_admin) {
     items.push(item('Avertir', 'violet', () => userActs.warn(u), self ? 'C’est ton compte.' : null));
     items.push(item('Bannir', 'red', () => userActs.ban(u), self ? 'C’est ton compte.' : superWhy));
@@ -1873,6 +1931,7 @@ function detailText(a) {
     case 'super_user': return d.super_user ? 'passé Super User' : 'Super User retiré';
     case 'report_status': return (REPORT_STATUS[d.from] || [d.from])[0] + ' → ' + (REPORT_STATUS[d.to] || [d.to])[0];
     case 'delete_account': return (d.cards_deleted ?? 0) + ' cartes, ' + (d.photos_deleted ?? 0) + ' photos, ' + (d.exchanges_cancelled ?? 0) + ' échanges annulés';
+    case 'birth_date': return (d.from_age ?? '?') + ' → ' + (d.to_age ?? '?') + ' ans' + (d.exchanges_cancelled ? ' · ' + d.exchanges_cancelled + (d.exchanges_cancelled > 1 ? ' échanges annulés' : ' échange annulé') : '');
     case 'unban': return d.previous_reason ? 'motif initial : ' + d.previous_reason : '';
     case 'warn': return d.report_id ? 'lié au signalement ' + shortId(d.report_id) : '';
     // Boutiques : le nom est celui du moment du geste ; nul quand une demande
