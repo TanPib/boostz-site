@@ -7,6 +7,7 @@
 import { session, refreshMe, call, isAdmin } from './api.js';
 import { el, clear, put, renderTop, gate, dateShort, dateTime, dateTimeShort, roleLabel, rolePillClass, initialOf, thumbs, togglePopover, closePopover } from './chrome.js';
 import { renderRevenue, passSummary, hasPassData } from './revenue.js?v=2026-10-26a';
+import { passOfferCard } from './pass-offer.js?v=2026-12-24f';
 import { loadData, renderData, dataRedCount } from './data.js?v=2026-10-19g';
 import { renderBeta, onPlatform, platformText, profileText, platformFilter, platformCounts, testPill } from './beta.js?v=2026-11-15a';
 import { loadTodo, renderTodo, todoMineCount } from './todo.js?v=2026-10-19g';
@@ -2352,7 +2353,7 @@ function render() {
           : state.tab === 'prospection' ? renderProspection({ me: state.me, rerender: () => { if (state.tab === 'prospection') render(); }, toast, ask, phone })
           : state.tab === 'announcements' ? renderAnnouncements({ me: state.me, rerender: () => { if (state.tab === 'announcements') render(); }, toast, ask })
           : state.tab === 'billing' ? renderBilling({ me: state.me, rerender: () => { if (state.tab === 'billing') render(); }, toast, ask })
-          : state.tab === 'revenue' ? renderRevenue({ users: state.users, phone, rerender: () => { if (state.tab === 'revenue') render(); }, toast, ask })
+          : state.tab === 'revenue' ? el('div', {}, renderRevenue({ users: state.users, phone, rerender: () => { if (state.tab === 'revenue') render(); }, toast, ask }), passOfferCard({ rerender: () => { if (state.tab === 'revenue') render(); } }))
           : state.tab === 'data' ? renderData({ rerender: () => { if (state.tab === 'data') render(); }, toast, icon })
           : state.tab === 'todo' ? renderTodo({ rerender: () => { if (state.tab === 'todo') render(); }, toast, ask })
           : state.tab === 'audience' ? renderAudience({ phone, rerender: () => { if (state.tab === 'audience') render(); } })
