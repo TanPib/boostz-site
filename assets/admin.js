@@ -459,10 +459,18 @@ function birthDateEffect({ effect, is_adult: adult, closes }) {
   const list = [
     closes.was_public && 'le profil passe en privé',
     closes.exchanges && count(closes.exchanges, 'échange en cours est annulé et l’autre membre prévenu', 'échanges en cours sont annulés et les autres membres prévenus'),
-    closes.listed && count(closes.listed, 'objet n’est plus proposé à l’échange', 'objets ne sont plus proposés à l’échange')
+    closes.listed && count(closes.listed, 'objet n’est plus proposé à l’échange', 'objets ne sont plus proposés à l’échange'),
+    closes.super_user && 'le Pass Super User est retiré'
   ].filter(Boolean);
+  // Le magasin continue de facturer : BoostZ ne peut pas l'arrêter d'ici.
+  const live = closes.subscriptions || [];
+  const paid = live.length
+    ? ' Attention : ce membre a un BoostZ Pass payé qui court toujours. ' + live.map((s) => (s.store === 'apple'
+      ? 'Chez Apple, lui seul peut le résilier et demander son remboursement : écris-lui.'
+      : 'Chez Google, rembourse-le dans l’onglet Revenus, ce qui l’arrête aussi.')).join(' ')
+    : '';
   return (effect === 'to_minor' ? 'Le compte devient mineur : échanges et achats se ferment.' : 'Le compte reste mineur.')
-    + (list.length ? ' De plus, ' + list.join(', ') + '.' : '');
+    + (list.length ? ' De plus, ' + list.join(', ') + '.' : '') + paid;
 }
 
 async function run(fn) {
