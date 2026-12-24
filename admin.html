@@ -161,6 +161,12 @@
   .crash-meta dd { margin: 0; overflow-wrap: anywhere; }
   .crash-builds { display: flex; flex-wrap: wrap; gap: 6px; }
   .crash-stack { margin: 10px 0 0; padding: 12px; max-height: 360px; overflow: auto; border: 1px solid var(--line-strong); border-radius: 12px; background: rgba(255,255,255,.03); font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
+  /* Scans (assets/scans.js) : une carte par façon de scanner, des répartitions en barres. */
+  .sc-card { display: grid; gap: 16px; align-content: start; }
+  .sc-pile { display: grid; gap: 12px; align-content: start; }
+  .sc-bloc .bz-eyebrow { display: block; margin: 0; }
+  .sc-bloc .au-bars { margin-top: 8px; }
+  .sc-bloc > .bz-tiny { margin: 6px 0 0; }
   /* Audience : répartitions en barres horizontales (assets/audience.js). */
   .au-split { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
   .au-bars { list-style: none; margin: 12px 0 2px; padding: 0; display: grid; gap: 10px; }
@@ -810,6 +816,6 @@
     </div>
   </div>
 </main>
-<script type="module" src="assets/page-admin.js?v=2026-12-24f"></script>
+<script type="module" src="assets/page-admin.js?v=2026-12-24g"></script>
 </body>
 </html>

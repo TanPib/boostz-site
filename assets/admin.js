@@ -15,6 +15,7 @@ import { loadSources, renderSources, sourcesCutCount } from './sources.js';
 import { loadVenues, renderVenues, venuesPendingCount, selectVenueRequest, selectDirectoryVenue } from './venues.js?v=2026-12-24d';
 import { renderAudience } from './audience.js?v=2026-10-19g';
 import { renderCrashes } from './plantages.js?v=2026-10-19j';
+import { renderScans } from './scans.js?v=2026-12-23a';
 import { renderHome } from './home.js?v=2026-10-19g';
 import { renderBilling } from './billing.js?v=2026-10-19g';
 import { renderStudio } from './studio.js?v=2026-10-19g';
@@ -180,7 +181,7 @@ const pill = (map, key) => {
 const shortId = (id) => '#' + String(id).slice(-6).toUpperCase();
 
 // Le nom de chaque section, dans l'en-tête et la barre d'onglets du téléphone.
-const SECTIONS = { home: 'Accueil', users: 'Utilisateurs', revenue: 'Revenus', billing: 'Facturation', studio: 'Sites web', prospection: 'Prospection', reports: 'Signalements', support: 'Support', announcements: 'Annonces', venues: 'Boutiques', ideas: 'Idées', agent: 'Agent', journal: 'Journal', data: 'Data', sources: 'Sources', beta: 'Bêta', todo: 'Todo', audience: 'Audience', crashes: 'Plantages', more: 'Plus' };
+const SECTIONS = { home: 'Accueil', users: 'Utilisateurs', revenue: 'Revenus', billing: 'Facturation', studio: 'Sites web', prospection: 'Prospection', reports: 'Signalements', support: 'Support', announcements: 'Annonces', venues: 'Boutiques', ideas: 'Idées', agent: 'Agent', journal: 'Journal', data: 'Data', sources: 'Sources', beta: 'Bêta', todo: 'Todo', audience: 'Audience', crashes: 'Plantages', scans: 'Scans', more: 'Plus' };
 
 // Icônes en trait, même famille que celles de l'app (épaisseur 2, bouts ronds).
 const ICONS = {
@@ -218,6 +219,8 @@ const ICONS = {
   audience: 'M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7ZM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z',
   // Un triangle d'alerte, pour les plantages de l'appli.
   crashes: 'M10.3 4.2 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0ZM12 9.5v4M12 17h.01',
+  // Un viseur, pour ce que le scan des cartes a reconnu.
+  scans: 'M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 12h8',
   more: 'M5 12h.01M12 12h.01M19 12h.01'
 };
 function icon(name, size = 20) {
@@ -2202,7 +2205,7 @@ const NAV = [
   ['Pilotage', [['todo', 't'], ['audience', 'a'], ['revenue', 'r'], ['billing', 'f']]],
   ['Membres', [['users', 'u'], ['reports', 's'], ['support', 'p'], ['announcements', 'n']]],
   ['Contenus', [['venues', 'b'], ['prospection', 'o'], ['ideas', 'i'], ['sources', 'c'], ['data', 'd']]],
-  ['Outils', [['crashes', 'l'], ['agent', 'e'], ['journal', 'j'], ['beta', 'k']]],
+  ['Outils', [['crashes', 'l'], ['scans', 'v'], ['agent', 'e'], ['journal', 'j'], ['beta', 'k']]],
   // L'activité de création de sites de l'EI, sans lien avec l'appli.
   ['Hors appli', [['studio', 'w']]]
 ];
@@ -2292,7 +2295,7 @@ function goTo(tab) {
 // ces pages est affichée. Les badges des demandes de boutiques en attente, des idées jamais
 // ouvertes et des points rouges de Data remontent sur « Plus », faute de place
 // à eux.
-const MORE_TABS = ['todo', 'revenue', 'billing', 'studio', 'audience', 'announcements', 'venues', 'prospection', 'ideas', 'agent', 'journal', 'data', 'sources', 'crashes', 'beta'];
+const MORE_TABS = ['todo', 'revenue', 'billing', 'studio', 'audience', 'announcements', 'venues', 'prospection', 'ideas', 'agent', 'journal', 'data', 'sources', 'crashes', 'scans', 'beta'];
 function bottomNav(openReports, pending) {
   const item = (id, badge, onclick) => el('button', {
     class: 'adm-nav-item', type: 'button', onclick: onclick || (() => goTo(id)),
@@ -2358,6 +2361,7 @@ function render() {
           : state.tab === 'todo' ? renderTodo({ rerender: () => { if (state.tab === 'todo') render(); }, toast, ask })
           : state.tab === 'audience' ? renderAudience({ phone, rerender: () => { if (state.tab === 'audience') render(); } })
           : state.tab === 'crashes' ? renderCrashes({ phone, rerender: () => { if (state.tab === 'crashes') render(); } })
+          : state.tab === 'scans' ? renderScans({ phone, rerender: () => { if (state.tab === 'scans') render(); } })
           : state.tab === 'beta' ? renderBeta({ rerender: () => { if (state.tab === 'beta') render(); }, toast, phone })
           : state.tab === 'sources' ? renderSources({ rerender: () => { if (state.tab === 'sources') render(); }, toast, ask })
           : renderJournal();
@@ -2379,6 +2383,7 @@ function render() {
     // qu'une coupure retire quelque chose aux membres.
     tab('sources', c.sources, 'is-red'),
     tab('crashes'),
+    tab('scans'),
     tab('beta'));
   const note = phone ? null : el('p', { class: 'bz-tiny', style: { marginTop: '12px' },
     text: state.me.is_super_admin
@@ -2402,8 +2407,8 @@ function render() {
 // l'ancre est gardée le temps de la connexion, qui revient ici sans elle.
 const DEEP_LINK_KEY = 'boostz.adminDeepLink';
 // Les alertes sans fiche (pannes, remboursements, factures, plantages) mènent
-// à leur onglet : #data, #revenue, #billing, #studio, #crashes.
-const DEEP_TABS = { support: 'support', reports: 'reports', venues: 'venues', ideas: 'ideas', data: 'data', revenue: 'revenue', billing: 'billing', studio: 'studio', crashes: 'crashes', prospection: 'prospection', annonces: 'announcements' };
+// à leur onglet : #data, #revenue, #billing, #studio, #crashes, #scans.
+const DEEP_TABS = { support: 'support', reports: 'reports', venues: 'venues', ideas: 'ideas', data: 'data', revenue: 'revenue', billing: 'billing', studio: 'studio', crashes: 'crashes', scans: 'scans', prospection: 'prospection', annonces: 'announcements' };
 
 function rememberDeepLink() {
   try { if (location.hash.length > 1) sessionStorage.setItem(DEEP_LINK_KEY, location.hash); } catch {}
