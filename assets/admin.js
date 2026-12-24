@@ -305,6 +305,12 @@ function ask({ title, text, fields = [], confirmLabel = 'Confirmer', tone = 'vio
     );
     for (const f of fields) {
       const id = 'dlg-' + f.name;
+      if (f.type === 'checkbox') {
+        const box = el('input', { id, type: 'checkbox', checked: !!f.checked, style: { accentColor: '#7C3AED', width: '18px', height: '18px', flex: 'none', margin: '2px 0 0' } });
+        inputs[f.name] = box;
+        body.append(el('label', { class: 'bz-small', for: id, style: { display: 'flex', gap: '10px', alignItems: 'flex-start', lineHeight: '1.5', cursor: 'pointer' } }, box, el('span', { text: f.label })));
+        continue;
+      }
       const input = f.type === 'textarea'
         ? el('textarea', { id, class: 'bz-input', rows: '4', maxlength: '4000', placeholder: f.placeholder || '' })
         : f.type === 'select'
@@ -333,6 +339,7 @@ function ask({ title, text, fields = [], confirmLabel = 'Confirmer', tone = 'vio
       e.preventDefault();
       const values = {};
       for (const f of fields) {
+        if (f.type === 'checkbox') { values[f.name] = inputs[f.name].checked; continue; }
         values[f.name] = inputs[f.name].value.trim();
         if (f.required && !values[f.name]) {
           clear(error).append(el('div', { class: 'bz-msg is-err', text: f.label + ' : champ requis.' }));
@@ -372,6 +379,13 @@ function decisionFields(rules) {
     { name: 'facts', label: 'Faits (envoyés au membre)', type: 'textarea', required: true, placeholder: 'Ce qui a été publié ou fait, quand et où.' }
   ];
 }
+const MEASURES = {
+  hide_content: ['Contenu masqué', 'bz-pill is-amber'],
+  warning: ['Avertissement', 'bz-pill is-violet'],
+  suspension: ['Suspension', 'bz-pill is-red'],
+  ban: ['Bannissement', 'bz-pill is-red']
+};
+const publications = (n, effect) => n + (n > 1 ? ' publications ' + effect + 's' : ' publication ' + effect);
 const DECISION_NOTE = 'Le membre reçoit la décision dans l’application et par courriel : la mesure, les faits, la règle et comment contester.';
 // Les contenus de membre que la console masque d'ici. Les réponses et les
 // événements des boutiques gardent leurs propres boutons.
@@ -522,7 +536,23 @@ const userActs = {
     await after('Rang de super admin retiré à ' + nameOf(u) + '.', loadUsers);
     if (self) renderHeader();
   }),
+  // Un avertissement est une décision motivée comme les autres (24/12/2026). Un
+  // serveur d'avant l'envoie encore dans un ticket de support : l'ancien
+  // formulaire reste pour lui, `features` dit lequel répond.
   warn: (u, reportId = null) => run(async () => {
+    const rules = await moderationRules();
+    if (rules.features?.warning_decision) {
+      const reasons = await ask({
+        title: 'Avertir ' + nameOf(u),
+        text: DECISION_NOTE + ' Un avertissement ne change rien au compte ni à ce qui est publié.',
+        fields: decisionFields(rules),
+        confirmLabel: 'Envoyer l’avertissement'
+      });
+      if (!reasons) return;
+      await call(`/admin/users/${u.id}/warn`, { method: 'POST', body: { ...reasons, ...(reportId ? { report_id: reportId } : {}) } });
+      await after('Avertissement envoyé à ' + nameOf(u) + '.', loadReports);
+      return;
+    }
     const values = await ask({
       title: 'Avertir ' + nameOf(u),
       text: 'Le message part dans un ticket de support à son nom. Le membre le voit comme une réponse non lue et peut y répondre.',
@@ -535,14 +565,22 @@ const userActs = {
   }),
   ban: (u, reportId = null) => run(async () => {
     const rules = await moderationRules();
+    // Ce que deviennent ses publications se choisit, sans réponse d'office. Un
+    // serveur d'avant ne sait pas les masquer : la question n'est pas posée.
+    const asksContents = !!rules.features?.sanction_contents;
     const values = await ask({
       title: 'Suspendre ou bannir ' + nameOf(u),
-      text: DECISION_NOTE + ' Ses sessions ouvertes cessent de fonctionner ; une suspension se lève seule à son terme. Réversible.',
+      text: DECISION_NOTE + ' Ses sessions ouvertes cessent de fonctionner ; une suspension se lève seule à son terme. Réversible.' +
+        (asksContents ? ' Masquer ses publications retire ses sujets et réponses du forum, ses messages et avis sur les lieux et ses commentaires d’actualité, règle les signalements ouverts sur eux, et dure au-delà d’une suspension : seule l’annulation de la décision les rétablit. Ses notes d’échange restent.' : ''),
       fields: [
         {
           name: 'duration', label: 'Durée', type: 'select',
           options: [...rules.suspension_days.map((d) => ({ value: String(d), label: 'Suspension de ' + d + ' jours' })), { value: 'definitif', label: 'Bannissement définitif' }]
         },
+        ...(asksContents ? [{
+          name: 'contents', label: 'Ses publications', type: 'select', required: true,
+          options: [{ value: '', label: 'À choisir…' }, { value: 'keep', label: 'Les laisser visibles' }, { value: 'hide', label: 'Les masquer' }]
+        }] : []),
         ...decisionFields(rules)
       ],
       confirmLabel: 'Appliquer la sanction', tone: 'red'
@@ -554,7 +592,7 @@ const userActs = {
   unban: (u) => run(async () => {
     const values = await ask({
       title: 'Réactiver ' + nameOf(u),
-      text: 'La décision qui tient le compte est annulée, et le membre en est prévenu dans l’application et par courriel.',
+      text: 'La décision qui tient le compte est annulée, et le membre en est prévenu dans l’application et par courriel. Les publications masquées avec elle, s’il y en a, redeviennent visibles.',
       fields: [{ name: 'reason', label: 'Motif de l’annulation (envoyé au membre)', type: 'textarea', placeholder: 'Ex. : contestation admise.' }],
       confirmLabel: 'Réactiver', tone: 'green'
     });
@@ -602,19 +640,86 @@ const userActs = {
     await call(`/admin/users/${u.id}/birth-date`, { method: 'POST', body: { birth_date: birthDate, reason: values.reason } });
     await after('Date de naissance de ' + nameOf(u) + ' corrigée.', loadUsers);
   }),
+  // LES DÉCISIONS D'UN COMPTE, et leur annulation (24/12/2026). C'était
+  // introuvable : un avertissement contesté, ou une suspension échue qui garde
+  // des publications masquées, ne pouvait s'annuler de nulle part.
+  decisions: (u) => run(async () => {
+    const { decisions } = await call('/admin/moderation/decisions?user_id=' + encodeURIComponent(u.id));
+    const picked = await pickDecision(u, decisions);
+    if (!picked) return;
+    const hidden = picked.contents_hidden || 0;
+    const closes = picked.measure === 'suspension' || picked.measure === 'ban';
+    const values = await ask({
+      title: 'Annuler cette décision',
+      text: (picked.measure === 'hide_content' ? 'Le contenu redevient visible.' : closes ? 'Le compte est réactivé si c’est elle qui le tient' + (hidden ? ', et ' + publications(hidden, 'masquée') + ' avec elle ' + (hidden > 1 ? 'redeviennent visibles.' : 'redevient visible.') : '.') : 'L’avertissement ne compte plus.') + ' Le membre en est prévenu dans l’application et par courriel.',
+      fields: [{ name: 'reason', label: 'Motif de l’annulation (envoyé au membre)', type: 'textarea', placeholder: 'Ex. : contestation admise.' }],
+      confirmLabel: 'Confirmer l’annulation', tone: 'green'
+    });
+    if (!values) return;
+    await call('/admin/moderation/decisions/' + encodeURIComponent(picked.id) + '/revoke', { method: 'POST', body: { reason: values.reason } });
+    await after('Décision annulée, membre prévenu.', loadUsers, loadReports);
+  }),
   remove: (u) => run(async () => {
+    const rules = await moderationRules();
+    const canErase = !!rules.features?.delete_erase_public;
     const values = await ask({
       title: 'Supprimer le compte de ' + nameOf(u),
-      text: 'Même effacement que la suppression faite par le membre : collection, photos, alertes et données personnelles. Immédiat et définitif.',
-      fields: [{ name: 'reason', label: 'Motif (gardé au journal)', type: 'textarea' }],
+      text: 'Même effacement que la suppression faite par le membre : collection, photos, alertes et données personnelles. Immédiat et définitif.' +
+        (!canErase ? '' : u.is_adult ? ' Coche la case s’il s’agit d’un enfant qui s’est déclaré plus âgé.' : ' Compte mineur : ses publications partent aussi, sauf si tu décoches la case.'),
+      fields: [
+        { name: 'reason', label: 'Motif (gardé au journal)', type: 'textarea' },
+        ...(canErase ? [{ name: 'erase_public', type: 'checkbox', checked: !u.is_adult, label: 'Effacer aussi ses publications : sujets et réponses du forum, avis et messages sur les lieux, commentaires d’actualité.' }] : [])
+      ],
       confirmText: u.pseudo || u.email,
       confirmLabel: 'Supprimer définitivement', tone: 'cta'
     });
     if (!values) return;
-    await call(`/admin/users/${u.id}/delete`, { method: 'POST', body: { reason: values.reason } });
-    await after('Compte de ' + nameOf(u) + ' supprimé.', loadUsers, loadReports);
+    const gone = await call(`/admin/users/${u.id}/delete`, { method: 'POST', body: values });
+    await after('Compte de ' + nameOf(u) + ' supprimé' + (gone && gone.public_erased ? ', avec ' + publications(gone.public_erased, 'effacée') : '') + '.', loadUsers, loadReports);
   })
 };
+
+// La liste des décisions d'un compte. Rend celle que l'admin veut annuler, ou null.
+function pickDecision(u, decisions) {
+  return new Promise((resolve) => {
+    const closeBtn = el('button', { class: 'bz-btn', type: 'button', text: 'Fermer' });
+    const dialog = el('dialog', { class: 'bz-dialog', 'aria-label': 'Décisions de modération' });
+    const close = (value) => { dialog.close(); dialog.remove(); resolve(value); };
+    const card = (d) => {
+      const closes = d.measure === 'suspension' || d.measure === 'ban';
+      const why = closes && !state.me.is_super_admin ? SUPER_ONLY : null;
+      return el('div', { class: 'adm-quote', style: { marginTop: '0' } },
+        el('div', { class: 'bz-row', style: { gap: '8px' } },
+          pill(MEASURES, d.measure),
+          d.revoked_at ? el('span', { class: 'bz-pill is-grey', text: 'Annulée' }) : null,
+          el('span', { class: 'adm-date', text: dateShort(d.created_date) })),
+        el('p', { text: d.facts }),
+        el('p', { class: 'bz-tiny bz-muted', text: [
+          d.rule_text,
+          d.excerpt ? '« ' + d.excerpt + ' »' : null,
+          d.ends_at ? 'Jusqu’au ' + dateShort(d.ends_at) : null,
+          d.contents_hidden ? publications(d.contents_hidden, 'masquée') : null,
+          d.appealed_at ? 'Contestée le ' + dateShort(d.appealed_at) : null,
+          d.revoked_at ? 'Annulée le ' + dateShort(d.revoked_at) + (d.revoke_reason ? ' : ' + d.revoke_reason : '') : null
+        ].filter(Boolean).join('\n') }),
+        d.revoked_at ? null : el('div', { class: 'bz-row', style: { marginTop: '10px', gap: '8px' } },
+          el('button', { class: 'bz-btn is-sm is-green', type: 'button', text: 'Annuler la décision', disabled: !!why, onclick: () => close(d) }),
+          why ? el('span', { class: 'bz-tiny bz-muted', text: why }) : null)
+      );
+    };
+    dialog.append(el('div', { class: 'bz-stack', style: { gap: '12px' } },
+      el('h2', { class: 'bz-h3', style: { fontSize: '16px' }, text: 'Décisions de modération · ' + nameOf(u) }),
+      decisions.length
+        ? el('div', { class: 'bz-stack', style: { gap: '10px', maxHeight: '60vh', overflowY: 'auto' } }, decisions.map(card))
+        : el('p', { class: 'bz-small bz-muted', style: { margin: '0' }, text: 'Aucune décision contre ce compte.' }),
+      el('div', { class: 'bz-row', style: { justifyContent: 'flex-end' } }, closeBtn)));
+    document.body.append(dialog);
+    closeBtn.addEventListener('click', () => close(null));
+    dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(null); });
+    dialog.showModal();
+    closeBtn.focus();
+  });
+}
 
 // Les gestes possibles sur un compte, pour le menu « … » de sa ligne. `why`
 // désactive l'entrée et dit pourquoi, en toutes lettres sous le libellé : une
@@ -630,8 +735,10 @@ function userMenuItems(u) {
   // Retirer reste possible sur un compte banni : retirer un avantage ne se
   // bloque jamais.
   const superUserOff = () => item('Retirer Super User', 'amber', () => userActs.superUserOff(u), superWhy);
+  const decisions = () => item('Décisions de modération', 'violet', () => userActs.decisions(u));
   if (u.banned_at) {
     items.push(item('Réactiver le compte', 'green', () => userActs.unban(u), superWhy));
+    items.push(decisions());
     if (u.super_user_since) items.push(superUserOff());
     items.push(item('Supprimer le compte', 'red', () => userActs.remove(u), superWhy));
     return items;
@@ -651,6 +758,7 @@ function userMenuItems(u) {
     else items.push(item('Passer Super User', 'green', () => userActs.superUserOn(u), superWhy || (!u.is_adult ? 'Compte mineur : le Pass est réservé aux majeurs.' : null)));
   }
   if (u.birth_date_declared_at) items.push(item('Corriger la date de naissance', 'violet', () => userActs.birthDate(u), u.is_super_admin ? superWhy : null));
+  items.push(decisions());
   if (!u.is_super_admin) {
     items.push(item('Avertir', 'violet', () => userActs.warn(u), self ? 'C’est ton compte.' : null));
     items.push(item('Bannir', 'red', () => userActs.ban(u), self ? 'C’est ton compte.' : superWhy));
@@ -1237,6 +1345,13 @@ function renderReports() {
       await call('/admin/moderation/decisions/' + encodeURIComponent(r.decision_id) + '/revoke', { method: 'POST', body: { reason: values.reason } });
       await after('Contenu rétabli, membre prévenu.', loadReports);
     });
+    // Annuler la décision ne rétablit ce contenu que si c'est lui qu'elle a
+    // masqué. Tranché par une sanction de compte, le même geste lèverait la
+    // sanction : on passe par les décisions du compte. Un serveur d'avant ne dit
+    // pas ce que la décision a fait, et le bouton reste comme il était.
+    const canRestore = contentHidden && !!r.decision_id && !r.decision_revoked && (!r.decision_measure || r.decision_measure === 'hide_content');
+    // La copie prise au moment du signalement : ce que le signalant a vraiment lu.
+    const showCopy = !!r.content_excerpt && (r.content_deleted || r.content_changed);
     const cannotAct = r.reported.deleted ? 'Ce compte est supprimé.' : null;
     const banWhy = cannotAct || (r.reported.banned_at ? 'Déjà banni.' : null) || (r.reported.is_super_admin ? 'Retire-lui d’abord le rang de super admin.' : null) || (isSuper ? null : SUPER_ONLY);
 
@@ -1253,22 +1368,28 @@ function renderReports() {
         el('span', { class: 'bz-eyebrow', text: 'Commentaire du signalant' }),
         el('p', { text: r.description || '—' })
       ),
-      r.content ? el('div', { class: 'adm-quote is-red' },
-        el('span', { class: 'bz-eyebrow', style: { color: 'var(--text-danger)' }, text: 'Contenu signalé' }),
+      showCopy ? el('div', { class: 'adm-quote is-red' },
+        el('span', { class: 'bz-eyebrow', style: { color: 'var(--text-danger)' }, text: 'Contenu au moment du signalement' }),
+        el('p', { text: r.content_excerpt })
+      ) : null,
+      r.content ? el('div', { class: showCopy ? 'adm-quote' : 'adm-quote is-red' },
+        el('span', { class: 'bz-eyebrow', style: showCopy ? {} : { color: 'var(--text-danger)' }, text: showCopy ? 'Contenu actuel, modifié depuis' : 'Contenu signalé' }),
         el('p', { text: r.content })
       ) : null,
-      r.content_deleted ? el('p', { class: 'bz-small bz-muted', style: { margin: '10px 0 0' }, text: 'Le contenu signalé a été supprimé depuis.' }) : null,
+      r.content_deleted ? el('p', { class: 'bz-small bz-muted', style: { margin: '10px 0 0' }, text: 'Le contenu signalé a été supprimé depuis.' + (showCopy ? '' : ' Aucune copie n’en a été gardée.') }) : null,
       el('div', { class: 'bz-row adm-actions', style: { marginTop: '16px', gap: '7px' } },
         el('button', { class: 'bz-btn is-violet', type: 'button', text: 'Avertir', disabled: !!cannotAct || !target, title: cannotAct || '', onclick: () => target && userActs.warn(target, r.id) }),
         el('button', { class: 'bz-btn is-red', type: 'button', text: 'Suspendre ou bannir', disabled: !!banWhy || !target, title: banWhy || '', onclick: () => target && userActs.ban(target, r.id) }),
-        moderable ? (contentHidden && r.decision_id
+        moderable ? (canRestore
           ? el('button', { class: 'bz-btn is-green', type: 'button', text: 'Rétablir le contenu', onclick: restoreContent })
           : el('button', { class: 'bz-btn is-red', type: 'button', text: 'Masquer le contenu', disabled: !!r.content_deleted || contentHidden, title: contentHidden ? 'Ce contenu est déjà masqué.' : '', onclick: hideContent })) : null,
+        el('button', { class: 'bz-btn', type: 'button', text: 'Décisions du compte', disabled: !!cannotAct || !target, title: cannotAct || '', onclick: () => target && userActs.decisions(target) }),
         r.context_type === 'venue_review_reply' ? el('button', { class: 'bz-btn is-red', type: 'button', text: 'Masquer la réponse', disabled: !!r.content_deleted, onclick: hideReply }) : null,
         textField ? el('button', { class: 'bz-btn is-red', type: 'button', text: 'Masquer ce texte', disabled: !!r.content_deleted || textHidden, title: textHidden ? 'Ce texte est déjà masqué.' : '', onclick: hideText }) : null,
         r.context_type === 'venue_event' ? el('button', { class: 'bz-btn is-red', type: 'button', text: 'Masquer l’événement', disabled: !!r.content_deleted || alreadyHidden, title: alreadyHidden ? 'Cet événement est déjà masqué.' : '', onclick: hideEvent }) : null,
         inSeries ? el('button', { class: 'bz-btn is-red', type: 'button', text: 'Masquer toute la série', disabled: !!r.content_deleted || seriesHidden, title: seriesHidden ? 'Cette série est déjà masquée.' : '', onclick: hideSeries }) : null
       ),
+      moderable && contentHidden && !canRestore ? el('p', { class: 'bz-tiny bz-muted', style: { margin: '8px 0 0' }, text: 'Ce contenu est déjà masqué. Pour le rétablir, annule la décision qui l’a masqué dans « Décisions du compte ».' }) : null,
       el('div', { class: 'bz-row adm-status', style: { marginTop: '10px', gap: '6px' } },
         el('span', { class: 'bz-tiny', text: 'Statut :' }),
         statusBtn('INVESTIGATING', 'En cours', 'violet'),
@@ -1972,7 +2093,9 @@ function detailText(a) {
     case 'super_admin': return d.super_admin ? 'nommé super admin' : 'rang retiré';
     case 'super_user': return d.super_user ? 'passé Super User' : 'Super User retiré';
     case 'report_status': return (REPORT_STATUS[d.from] || [d.from])[0] + ' → ' + (REPORT_STATUS[d.to] || [d.to])[0];
-    case 'delete_account': return (d.cards_deleted ?? 0) + ' cartes, ' + (d.photos_deleted ?? 0) + ' photos, ' + (d.exchanges_cancelled ?? 0) + ' échanges annulés';
+    case 'delete_account': return (d.cards_deleted ?? 0) + ' cartes, ' + (d.photos_deleted ?? 0) + ' photos, ' + (d.exchanges_cancelled ?? 0) + ' échanges annulés' + (d.erase_public ? ', ' + publications(d.public_erased ?? 0, 'effacée') : '');
+    case 'ban': return [(MEASURES[d.measure] || [''])[0], d.ends_at ? 'jusqu’au ' + dateShort(d.ends_at) : '', d.contents === 'hide' ? publications(d.contents_hidden ?? 0, 'masquée') : d.contents === 'keep' ? 'publications laissées' : ''].filter(Boolean).join(' · ');
+    case 'moderation_revoke': return [(MEASURES[d.measure] || [''])[0], d.account_lifted ? 'compte réactivé' : '', d.contents_restored ? publications(d.contents_restored, 'rétablie') : ''].filter(Boolean).join(' · ');
     case 'birth_date': return (d.from_age ?? '?') + ' → ' + (d.to_age ?? '?') + ' ans' + (d.exchanges_cancelled ? ' · ' + d.exchanges_cancelled + (d.exchanges_cancelled > 1 ? ' échanges annulés' : ' échange annulé') : '');
     case 'unban': return d.previous_reason ? 'motif initial : ' + d.previous_reason : '';
     case 'warn': return d.report_id ? 'lié au signalement ' + shortId(d.report_id) : '';
