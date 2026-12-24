@@ -1073,6 +1073,34 @@ function hoursLines(hours) {
   });
 }
 
+// Masquer ou réafficher la présentation ou le message épinglé (24/12/2026). Le
+// gérant peut toujours en écrire un autre, qui s'affichera.
+async function setTextHidden(ctx, v, field, hidden) {
+  if (dir.busy) return;
+  let reason;
+  if (hidden) {
+    const values = await ctx.ask({
+      title: field === 'description' ? 'Masquer la présentation' : 'Masquer le message épinglé',
+      text: 'Les membres ne le liront plus. Les gérants le voient encore, marqué comme masqué, et peuvent en écrire un autre. Ils reçoivent le motif, dans l’appli et par courriel.',
+      fields: HIDE_FIELDS,
+      confirmLabel: 'Masquer', tone: 'red'
+    });
+    if (!values) return;
+    reason = values.reason;
+  }
+  return venueGesture(ctx, v, () => call('/admin/venues/' + v.id + '/texts', { method: 'PATCH', body: { field, hidden, reason } }), {
+    message: hidden ? 'Texte masqué.' : 'Texte réaffiché.'
+  });
+}
+
+// Rien avec un serveur plus ancien, qui ne rend pas la date du masquage.
+function textToggle(ctx, v, field, hiddenDate, busy) {
+  if (hiddenDate === undefined) return null;
+  return el('div', { class: 'bz-row', style: { marginTop: '6px', gap: '8px' } },
+    hiddenDate ? el('span', { class: 'bz-tiny', style: { color: 'var(--text-danger)' }, text: 'Masqué le ' + dateFr(hiddenDate) }) : null,
+    el('button', { class: 'bz-btn is-sm ' + (hiddenDate ? 'is-green' : 'is-red'), type: 'button', text: hiddenDate ? 'Réafficher' : 'Masquer', disabled: busy, onclick: () => setTextHidden(ctx, v, field, !hiddenDate) }));
+}
+
 function typedSection(ctx, v, busy) {
   const p = v.profile;
   if (!typedProfile(p)) return null;
@@ -1090,11 +1118,13 @@ function typedSection(ctx, v, busy) {
   const pinned = p.pinned_message
     ? el('div', { style: { marginTop: '10px' } },
       el('span', { class: 'bz-tiny', style: { display: 'block', marginBottom: '4px' }, text: 'Message épinglé' + (p.pinned_message_date ? ' · le ' + dateFr(p.pinned_message_date) : '') }),
-      el('p', { class: 'bz-small', style: { margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }, text: p.pinned_message }))
+      el('p', { class: 'bz-small', style: { margin: 0, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }, text: p.pinned_message }),
+      textToggle(ctx, v, 'pinned_message', p.pinned_message_hidden_date, busy))
     : null;
   return el('div', { class: 'adm-quote' },
     el('span', { class: 'bz-eyebrow', text: 'Saisi par la boutique, dans l’appli' }),
     p.description ? el('p', { class: 'bz-small', style: { margin: '8px 0 0', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }, text: p.description }) : null,
+    p.description ? textToggle(ctx, v, 'description', p.description_hidden_date, busy) : null,
     lines.length ? el('div', { class: 'bz-stack', style: { gap: '6px', marginTop: '10px' } }, lines) : null,
     p.hours ? el('div', { style: { marginTop: '10px' } },
       el('span', { class: 'bz-tiny', style: { display: 'block', marginBottom: '4px' }, text: 'Horaires' }),

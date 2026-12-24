@@ -11,7 +11,7 @@ import { loadData, renderData, dataRedCount } from './data.js?v=2026-10-19g';
 import { renderBeta, onPlatform, platformText, profileText, platformFilter, platformCounts, testPill } from './beta.js?v=2026-11-15a';
 import { loadTodo, renderTodo, todoMineCount } from './todo.js?v=2026-10-19g';
 import { loadSources, renderSources, sourcesCutCount } from './sources.js';
-import { loadVenues, renderVenues, venuesPendingCount, selectVenueRequest, selectDirectoryVenue } from './venues.js?v=2026-11-17a';
+import { loadVenues, renderVenues, venuesPendingCount, selectVenueRequest, selectDirectoryVenue } from './venues.js?v=2026-12-24d';
 import { renderAudience } from './audience.js?v=2026-10-19g';
 import { renderCrashes } from './plantages.js?v=2026-10-19j';
 import { renderHome } from './home.js?v=2026-10-19g';
@@ -43,6 +43,8 @@ const CONTEXTS = {
   news_comment: 'Commentaire d’actualité',
   venue_review_reply: 'Réponse d’une boutique à un avis',
   venue_event: 'Événement d’une boutique',
+  venue_description: 'Présentation d’une boutique',
+  venue_pinned: 'Message épinglé d’une boutique',
   // Revue juridique du 04/10/2026, lot 4 : la note laissée après un échange
   // devient signalable, et un litige d'échange garde son échange.
   exchange_review: 'Note après un échange',
@@ -114,6 +116,7 @@ const ACTIONS = {
   venue_manager: 'Gérant',
   venue_edit: 'Fiche boutique',
   venue_reply: 'Réponse de boutique',
+  venue_text: 'Texte de boutique',
   venue_event: 'Événement de boutique',
   age_override: 'Âge simulé',
   pass_override: 'Pass simulé',
@@ -1169,6 +1172,24 @@ function renderReports() {
         await after('Événement masqué.', loadReports);
       });
     };
+    // La présentation ou le message épinglé d'une boutique (24/12/2026) : l'id du
+    // signalement est celui de la boutique. Le gérant peut en écrire un autre,
+    // qui s'affichera ; réafficher celui-ci se fait depuis la fiche (Annuaire).
+    const textField = { venue_description: 'description', venue_pinned: 'pinned_message' }[r.context_type] || null;
+    const textHidden = !!textField && typeof r.content === 'string' && r.content.startsWith('[Masqué]');
+    const hideText = async () => {
+      const values = await ask({
+        title: textField === 'description' ? 'Masquer cette présentation' : 'Masquer ce message épinglé',
+        text: 'Les membres ne le liront plus. Les gérants le voient encore, marqué comme masqué, et peuvent en écrire un autre. Ils reçoivent le motif.',
+        fields: shopHideFields,
+        confirmLabel: 'Masquer', tone: 'red'
+      });
+      if (!values) return;
+      run(async () => {
+        await call('/admin/venues/' + encodeURIComponent(r.context_id) + '/texts', { method: 'PATCH', body: { field: textField, hidden: true, reason: values.reason } });
+        await after('Texte masqué.', loadReports);
+      });
+    };
     // Date d'une série : le texte signalé porte la marque du serveur. Masquer la
     // date ne retire que cette date ; la série entière se masque d'un second geste.
     const inSeries = r.context_type === 'venue_event' && typeof r.content === 'string' && r.content.includes('[Date d’une série');
@@ -1244,6 +1265,7 @@ function renderReports() {
           ? el('button', { class: 'bz-btn is-green', type: 'button', text: 'Rétablir le contenu', onclick: restoreContent })
           : el('button', { class: 'bz-btn is-red', type: 'button', text: 'Masquer le contenu', disabled: !!r.content_deleted || contentHidden, title: contentHidden ? 'Ce contenu est déjà masqué.' : '', onclick: hideContent })) : null,
         r.context_type === 'venue_review_reply' ? el('button', { class: 'bz-btn is-red', type: 'button', text: 'Masquer la réponse', disabled: !!r.content_deleted, onclick: hideReply }) : null,
+        textField ? el('button', { class: 'bz-btn is-red', type: 'button', text: 'Masquer ce texte', disabled: !!r.content_deleted || textHidden, title: textHidden ? 'Ce texte est déjà masqué.' : '', onclick: hideText }) : null,
         r.context_type === 'venue_event' ? el('button', { class: 'bz-btn is-red', type: 'button', text: 'Masquer l’événement', disabled: !!r.content_deleted || alreadyHidden, title: alreadyHidden ? 'Cet événement est déjà masqué.' : '', onclick: hideEvent }) : null,
         inSeries ? el('button', { class: 'bz-btn is-red', type: 'button', text: 'Masquer toute la série', disabled: !!r.content_deleted || seriesHidden, title: seriesHidden ? 'Cette série est déjà masquée.' : '', onclick: hideSeries }) : null
       ),
@@ -1963,6 +1985,7 @@ function detailText(a) {
     case 'venue_partner': return (d.partner ? 'Devient partenaire · ' : 'N’est plus partenaire · ') + (d.venueName || 'boutique supprimée');
     case 'venue_manager': return (d.change === 'removed' ? 'Gérant retiré · ' : 'Gérant ajouté · ') + (d.venueName || 'boutique supprimée');
     case 'venue_reply': return (d.hidden ? 'Masquée · ' : 'Réaffichée · ') + (d.venueName || 'boutique supprimée');
+    case 'venue_text': return (d.hidden ? 'Masqué · ' : 'Réaffiché · ') + (d.field === 'description' ? 'présentation' : 'message épinglé') + ' · ' + (d.venueName || 'boutique supprimée');
     case 'venue_event': return (d.hidden ? 'Masqué · ' : 'Réaffiché · ') + (d.seriesId ? (d.eventId ? 'date d’une série · ' : 'série · ') : '') + (d.title || 'événement') + ' · ' + (d.venueName || 'boutique supprimée');
     case 'venue_edit': return (d.venueName || 'boutique supprimée') + ' · ' + (Array.isArray(d.fields) ? d.fields.map((f) => VENUE_FIELDS[f] || f).join(', ') : '');
     // Les gestes de test de l'admin sur son propre compte (simulateurs de la page Admin de l'app).
