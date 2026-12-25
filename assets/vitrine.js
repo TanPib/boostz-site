@@ -27,7 +27,7 @@ function renderAccount() {
     for (const slot of locks) slot.hidden = true;
     $('foot-note').hidden = true;
   } else {
-    put(nav, el('a', { class: 'bz-btn is-primary is-sm', href: 'connexion.html', text: 'Se connecter' }));
+    put(nav, el('a', { class: 'tb-cx', href: 'connexion.html', text: 'Se connecter' }));
     for (const slot of locks) {
       if (!slot.firstChild) slot.append(lockIcon(11));
       slot.hidden = false;

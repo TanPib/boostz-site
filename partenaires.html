@@ -13,7 +13,8 @@
 <link rel="preload" href="/assets/fonts/outfit-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/exo-var.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/site.css">
-<link rel="stylesheet" href="/assets/vitrine.css?v=2026-12-16a">
+<link rel="stylesheet" href="/assets/vitrine.css?v=2026-12-26a">
+<link rel="stylesheet" href="/assets/topbar.css?v=2026-12-26a">
 <style>
   /* LA PAGE PARTENAIRES (16/12/2026). Les boutiques partenaires sur une carte
      de France en trois niveaux (région, département, boutiques) avec une
@@ -97,8 +98,10 @@
 </head>
 <body>
 <div class="pg">
-<header class="in" style="display:flex;align-items:center;justify-content:space-between;padding-top:16px;z-index:3">
+<header class="in tb">
 <a href="/" aria-label="BoostZ, accueil" class="wm" style="font-size:26px"><span class="word" style="color:#fff">boost</span><span class="zz"><span class="word g" style="left:-0.59em;color:#3AA9FF;opacity:.12">Z</span><span class="word g" style="left:-0.39em;color:#8B3DFF;opacity:.2">Z</span><span class="word g" style="left:-0.185em;color:#FF4FA0;opacity:.3">Z</span><span class="word grad" style="position:relative">Z</span></span></a>
+<nav class="tb-l" aria-label="Pages du site"><a href="/partenaires.html" aria-current="page">Partenaires</a><a href="/sources/">Sources</a><a href="/beta/">Bêta</a></nav>
+<div class="tb-c"><a class="tb-cx" href="/connexion.html">Se connecter</a></div>
 </header>
 <main class="in"><div class="pt">
 
@@ -185,5 +188,6 @@
 </footer>
 </div>
 <script type="module" src="/assets/page-partenaires.js?v=2026-12-16a"></script>
+<script type="module" src="/assets/topbar.js?v=2026-12-26a"></script>
 </body>
 </html>

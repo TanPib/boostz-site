@@ -1,0 +1,30 @@
+/* La barre du haut (décembre 2026) : accueil, Partenaires, Sources et Bêta.
+   Des liens en texte, un trait sous la page ouverte, et un seul bouton : le
+   compte. Au téléphone le logo et le compte prennent déjà la largeur, alors
+   les liens passent sur une deuxième ligne plutôt que derrière un menu.
+   Pour retirer Bêta à la sortie : enlever son lien des quatre pages. */
+.in.tb{display:flex;align-items:center;flex-wrap:wrap;column-gap:14px;padding-top:14px;position:relative;z-index:3}
+.tb .wm{font-size:26px;line-height:1.2;padding:6px 0}
+.tb .word{letter-spacing:0}
+.tb-l{order:3;display:flex;gap:26px;width:calc(100% + 32px);margin:4px -16px 0;padding:0 16px;box-sizing:border-box;border-bottom:1px solid rgba(255,255,255,.1)}
+.tb-l a{position:relative;display:inline-flex;align-items:center;min-height:44px;font-family:"DM Sans",sans-serif;font-weight:700;font-size:15px;color:#BFB9CB;text-decoration:none;white-space:nowrap;transition:color .15s}
+.tb-l a:hover,.tb-l a[aria-current]{color:#fff}
+.tb-l a::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;border-radius:2px;background:#C4B5FD;transform:scaleX(0);transition:transform .2s cubic-bezier(.22,.7,.25,1)}
+.tb-l a[aria-current]::after{transform:none}
+.tb a:focus-visible{outline:2px solid #D9C4FB;outline-offset:3px;border-radius:10px}
+.tb-c{display:flex;align-items:center;gap:8px;margin-left:auto;min-height:44px}
+.tb-cx{display:inline-flex;align-items:center;min-height:44px;padding:0 15px;border-radius:13px;background:#7431E0;font-family:"DM Sans",sans-serif;font-weight:700;font-size:14.5px;color:#fff;text-decoration:none;white-space:nowrap;transition:background .15s}
+.tb-cx:hover{background:#8240EB;color:#fff}
+.tb-moi{display:inline-flex;align-items:center;justify-content:flex-end;gap:9px;min-width:44px;min-height:44px;font-family:"DM Sans",sans-serif;font-weight:700;font-size:14.5px;color:#BFB9CB;text-decoration:none;white-space:nowrap}
+.tb-moi:hover{color:#fff}
+.tb-moi i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#8B3DFF,#FF4FA0);font-style:normal;font-size:14px;color:#fff}
+/* l'accueil connecté : les mêmes tailles, sur les éléments dessinés par vitrine.js */
+.tb-c .bz-top-link{font-size:14.5px;color:#BFB9CB}
+.tb-c .bz-avatar{width:34px;height:34px;border:0;font-size:14px}
+@media (max-width:699px){.tb-moi span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@media (min-width:700px){
+.in.tb{flex-wrap:nowrap;padding-top:16px}
+.tb-l{order:0;width:auto;margin:0 0 0 20px;padding:0;gap:30px;border:0}
+.tb-l a::after{bottom:4px}
+}
+@media (prefers-reduced-motion:reduce){.tb a,.tb a::after{transition:none}}

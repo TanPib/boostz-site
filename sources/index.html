@@ -45,11 +45,7 @@ h1 .doux{color:var(--violet)}
 .wm{display:inline-flex;transform:skewX(-8deg);text-decoration:none;font-size:26px;line-height:1.2}
 .word{font-family:Outfit,sans-serif;font-weight:800;letter-spacing:-.02em}
 .wm .zz{position:relative}.wm .g{position:absolute;top:0}
-.tete{display:flex;align-items:center;justify-content:space-between;padding-top:16px;gap:12px}
-.tete nav{display:flex;gap:8px}
-.tete nav a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.22);text-decoration:none;font-size:14px;white-space:nowrap}
-.tete nav a.pt{border-color:rgba(95,220,220,.55);color:#5FDCDC}
-.tete nav a.pr{background:#7C3AED;border-color:#7C3AED;color:#fff}
+
 .pied{border-top:1px solid rgba(255,255,255,.08);margin-top:64px}
 .pied .in{padding-top:28px;padding-bottom:36px;font-size:13px;color:#A8A2B8}
 .pied nav{display:flex;flex-wrap:wrap;gap:4px 24px}
@@ -331,14 +327,12 @@ h1 .doux{color:var(--violet)}
  .feuille .choix.ch-g .v{font-size:0;gap:0}
  .phrase{flex-direction:column;align-items:stretch;gap:4px;padding:14px 16px 6px}
  .ph-bas{display:flex;justify-content:space-between;gap:12px}.vider{padding:0}
- .liste-et button,.ailleurs button,.info,.tete nav a,.fiche .bas a,.fiche .bas button{min-height:44px}
+ .liste-et button,.ailleurs button,.info,.fiche .bas a,.fiche .bas button{min-height:44px}
  .toutes{margin-top:44px}.pied{margin-top:44px}
 }
 @media (max-width:699px){
  .haut{padding-top:22px}.haut p{margin-top:8px}
  .inter{display:grid;margin-top:16px}
- .tete nav a.beta{display:none}.tete nav a{min-height:44px;padding:0 11px;font-size:13px}
- .wm{padding:6px 0}
  .modes{display:flex;width:100%}.modes button{padding:0 6px;gap:6px;min-width:0}.mode-l{gap:8px}.mode-t{font-size:13px;line-height:1.4}
  .filtres{gap:8px;margin-top:14px}.rangs{gap:8px}.rangs .seg{width:100%}.seg button{min-height:44px}.rangs .seg button{flex:1;justify-content:center;padding:0 6px;gap:6px}
  .legende{gap:6px 9px;margin:12px 0;font-size:12.5px;}.legende span.e{gap:4px}.legende .ico{width:14px;height:14px}
@@ -373,7 +367,7 @@ h1 .doux{color:var(--violet)}
  .pied .in{padding-top:14px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
  .pied nav{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.pied nav a{display:flex;align-items:center;min-height:44px;padding:0;line-height:1.25}
 }
-@media (max-width:374px){.legende{gap:6px 5px;font-size:12px;letter-spacing:-.01em}.legende span.e{gap:3px}.tete nav a{padding:0 9px}}
+@media (max-width:374px){.legende{gap:6px 5px;font-size:12px;letter-spacing:-.01em}.legende span.e{gap:3px}}
 @media (min-width:700px){
  .haut .h{font-size:40px}.haut p{font-size:16px}
  .detail{grid-template-columns:1fr 1fr}.detail .plein{grid-column:1/-1}
@@ -423,11 +417,13 @@ h1 .doux{color:var(--violet)}
 @media (max-width:1359px){.scene{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="stylesheet" href="/assets/topbar.css?v=2026-12-26a">
 </head>
 <body>
-<header class="in tete">
+<header class="in tb">
 <a href="/" aria-label="BoostZ, accueil" class="wm"><span class="word" style="color:#fff">boost</span><span class="zz"><span class="word g" style="left:-.59em;color:#3AA9FF;opacity:.12">Z</span><span class="word g" style="left:-.39em;color:#8B3DFF;opacity:.2">Z</span><span class="word g" style="left:-.185em;color:#FF4FA0;opacity:.3">Z</span><span class="word grad" style="position:relative">Z</span></span></a>
-<nav class="ui" aria-label="Menu"><a class="pt" href="/partenaires.html">Partenaires</a><a class="beta" href="/beta/">Bêta</a><a class="pr" href="/connexion.html">Se connecter</a></nav>
+<nav class="tb-l" aria-label="Pages du site"><a href="/partenaires.html">Partenaires</a><a href="/sources/" aria-current="page">Sources</a><a href="/beta/">Bêta</a></nav>
+<div class="tb-c"><a class="tb-cx" href="/connexion.html">Se connecter</a></div>
 </header>
 
 <main>
@@ -458,5 +454,6 @@ h1 .doux{color:var(--violet)}
 <p>© 2026 BoostZ</p>
 </div></footer>
 <script src="/sources/page.js?v=2026-12-25b"></script>
+<script type="module" src="/assets/topbar.js?v=2026-12-26a"></script>
 </body>
 </html>

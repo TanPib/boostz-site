@@ -84,7 +84,8 @@
 }
 </script>
 <link rel="stylesheet" href="assets/site.css">
-<link rel="stylesheet" href="assets/vitrine.css?v=2026-12-16a">
+<link rel="stylesheet" href="assets/vitrine.css?v=2026-12-26a">
+<link rel="stylesheet" href="assets/topbar.css?v=2026-12-26a">
 </head>
 <body>
 <!-- Sommaire : une colonne de points à gauche sur ordinateur, un bouton en bas à gauche sur téléphone -->
@@ -122,9 +123,8 @@
 <i style="--x:94%;--h:60px;--d:30s;--t:-26s;--r:-8deg"></i>
 </div>
 <svg class="fil" id="fil" aria-hidden="true"></svg>
-<!-- La fiole de la bêta (13/10/2026), dessinée une fois et reprise par la
-     pastille du haut de page et la section de sortie. À retirer à la sortie,
-     avec elles. -->
+<!-- La fiole de la bêta (13/10/2026), pour la section de sortie. À retirer à
+     la sortie, avec elle. -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs><linearGradient id="bt-potion" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF4FA0"/><stop offset=".55" stop-color="#8B3DFF"/><stop offset="1" stop-color="#3AA9FF"/></linearGradient></defs>
 <symbol id="bt-fiole" viewBox="-6 -30 132 186">
@@ -137,14 +137,11 @@
 </symbol>
 </svg>
 
-<header class="in" style="display:flex;align-items:center;justify-content:space-between;padding-top:16px;z-index:3">
+<header class="in tb">
 <a href="index.html" aria-label="BoostZ, accueil" class="wm" style="font-size:26px"><span class="word" style="color:#fff">boost</span><span class="zz"><span class="word g" style="left:-0.59em;color:#3AA9FF;opacity:.12">Z</span><span class="word g" style="left:-0.39em;color:#8B3DFF;opacity:.2">Z</span><span class="word g" style="left:-0.185em;color:#FF4FA0;opacity:.3">Z</span><span class="word grad" style="position:relative">Z</span></span></a>
-<div class="bt-head-wrap">
-<!-- Hors de #lp-account, que vitrine.js vide pour y mettre l'état du compte. -->
-<a class="bt-head is-pt" href="partenaires.html">Partenaires</a>
-<a class="bt-head" href="beta/"><svg width="14" height="18" aria-hidden="true"><use href="#bt-fiole"/></svg>Bêta</a>
-<nav id="lp-account" class="bz-top-right" aria-label="Compte"><a class="bz-btn is-primary is-sm" href="connexion.html">Se connecter</a></nav>
-</div>
+<nav class="tb-l" aria-label="Pages du site"><a href="/partenaires.html">Partenaires</a><a href="/sources/">Sources</a><a href="/beta/">Bêta</a></nav>
+<!-- vitrine.js vide #lp-account pour y mettre l'état du compte. -->
+<div id="lp-account" class="tb-c" role="group" aria-label="Compte"><a class="tb-cx" href="connexion.html">Se connecter</a></div>
 </header>
 
 <main>
@@ -601,7 +598,7 @@
 
 <!-- Daté, comme vitrine.css : GitHub Pages garde un script dix minutes en
      cache. Changer la date à chaque modification de vitrine.js. -->
-<script type="module" src="assets/vitrine.js?v=2026-12-16a"></script>
+<script type="module" src="assets/vitrine.js?v=2026-12-26a"></script>
 <script type="module" src="assets/parrainage.js?v=2026-10-26"></script>
 <script type="module" src="assets/mesure.js"></script>
 </body>
