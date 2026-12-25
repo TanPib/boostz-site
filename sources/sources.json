@@ -1,0 +1,2036 @@
+{
+ "majLe": "2026-12-25",
+ "types": [
+  {
+   "id": "cartes",
+   "nom": "Cartes",
+   "unite": "cartes"
+  },
+  {
+   "id": "scelles",
+   "nom": "Scellés",
+   "unite": "produits"
+  }
+ ],
+ "langues": [
+  {
+   "id": "fr",
+   "nom": "Français",
+   "drapeau": "/assets/vitrine/drapeau-fr.svg"
+  },
+  {
+   "id": "en",
+   "nom": "Anglais",
+   "drapeau": "/assets/vitrine/drapeau-en.svg"
+  },
+  {
+   "id": "ja",
+   "nom": "Japonais",
+   "drapeau": "/assets/vitrine/drapeau-ja.svg"
+  }
+ ],
+ "affichages": [
+  {
+   "id": "liste",
+   "nom": "Liste",
+   "phrase": "de la liste",
+   "role": "Les noms, numéros et extensions que tu peux chercher et ajouter."
+  },
+  {
+   "id": "images",
+   "nom": "Images",
+   "phrase": "des images",
+   "role": "La photo ou l'illustration affichée dans l'appli."
+  },
+  {
+   "id": "prix",
+   "nom": "Prix",
+   "phrase": "des prix",
+   "role": "La valeur estimée. Les sources sont consultées dans l'ordre, et la première qui répond donne le prix."
+  }
+ ],
+ "etats": [
+  {
+   "id": "couvert",
+   "nom": "Couvert",
+   "texte": "Presque tout y est : 90 % ou plus quand c'est mesuré."
+  },
+  {
+   "id": "partiel",
+   "nom": "Partiel",
+   "texte": "Une partie seulement."
+  },
+  {
+   "id": "repere",
+   "nom": "Autre langue",
+   "texte": "Le prix ou l'image d'une autre langue sert de repère. Pour un prix, l'appli l'écrit : « Réf. anglaise »."
+  },
+  {
+   "id": "absent",
+   "nom": "Absent",
+   "texte": "Rien pour l'instant."
+  }
+ ],
+ "sources": [
+  {
+   "id": "tcgdex",
+   "nom": "TCGdex",
+   "famille": "catalogue",
+   "role": "Les cartes Pokémon et leurs images, dans les trois langues.",
+   "mention": "Données de TCGdex sous licence MIT. Illustrations © The Pokémon Company",
+   "lien": "https://tcgdex.dev"
+  },
+  {
+   "id": "pokemontcg",
+   "nom": "Pokémon TCG",
+   "famille": "catalogue",
+   "role": "Des images Pokémon de secours, quand TCGdex n'en a pas.",
+   "mention": "Illustrations © The Pokémon Company",
+   "lien": "https://pokemontcg.io"
+  },
+  {
+   "id": "ygoprodeck",
+   "nom": "YGOPRODeck",
+   "famille": "catalogue",
+   "role": "Les cartes Yu-Gi-Oh! et leurs images.",
+   "mention": "Données de YGOPRODeck. Yu-Gi-Oh! © Konami Digital Entertainment",
+   "lien": "https://ygoprodeck.com"
+  },
+  {
+   "id": "yugipedia",
+   "nom": "Yugipedia",
+   "famille": "catalogue",
+   "role": "Les noms français Yu-Gi-Oh! que YGOPRODeck n'a pas.",
+   "mention": "Textes sous licence CC BY-SA 4.0 : attribution et partage à l'identique",
+   "lien": "https://yugipedia.com"
+  },
+  {
+   "id": "optcg",
+   "nom": "OPTCG",
+   "famille": "catalogue",
+   "role": "Les cartes One Piece et leurs images.",
+   "mention": "One Piece et le One Piece Card Game sont des marques d'Eiichiro Oda, Bandai, Shonen Jump et Viz Media",
+   "lien": "https://optcgapi.com"
+  },
+  {
+   "id": "lorcanajson",
+   "nom": "LorcanaJSON, Ravensburger",
+   "court": "LorcanaJSON",
+   "famille": "catalogue",
+   "role": "Les cartes Disney Lorcana et leurs images, en français et en anglais.",
+   "mention": "Utilise des marques et des droits d'auteur liés à Disney Lorcana TCG, dans le cadre de la Community Code Policy de Ravensburger",
+   "lien": "https://lorcanajson.org"
+  },
+  {
+   "id": "scryfall",
+   "nom": "Scryfall",
+   "famille": "catalogue",
+   "role": "Les cartes Magic et leurs images, dans les trois langues.",
+   "mention": "Données de Scryfall. Contenu de fan non officiel, autorisé par la Fan Content Policy. Non approuvé par Wizards. Une partie des contenus utilisés appartient à Wizards of the Coast. © Wizards of the Coast LLC",
+   "lien": "https://scryfall.com"
+  },
+  {
+   "id": "ffg",
+   "nom": "Fantasy Flight Games",
+   "famille": "catalogue",
+   "role": "Les cartes Star Wars: Unlimited, jusqu'en décembre 2026.",
+   "mention": "© & ™ Lucasfilm Ltd.",
+   "lien": "https://starwarsunlimited.com"
+  },
+  {
+   "id": "bandai",
+   "nom": "Bandai",
+   "famille": "catalogue",
+   "role": "Les cartes Dragon Ball Super Card Game Masters, en français.",
+   "mention": "© Bird Studio/Shueisha, Toei Animation, Bandai",
+   "lien": "https://www.dbs-cardgame.com/europe-fr/"
+  },
+  {
+   "id": "wowwiki",
+   "nom": "warcraft.wiki.gg",
+   "famille": "catalogue",
+   "role": "Les cartes World of Warcraft TCG et leurs images.",
+   "mention": "Textes sous licence CC BY-SA 4.0 : attribution et partage à l'identique. Illustrations des cartes © Blizzard Entertainment, hors de cette licence",
+   "lien": "https://warcraft.wiki.gg"
+  },
+  {
+   "id": "ebay",
+   "nom": "eBay",
+   "famille": "prix",
+   "nature": "Prix demandés, pas des ventes",
+   "role": "Des annonces en cours, dans ta langue.",
+   "mention": null,
+   "lien": "https://www.ebay.fr"
+  },
+  {
+   "id": "cardtrader",
+   "nom": "CardTrader",
+   "famille": "prix",
+   "nature": "Prix demandés, pas des ventes",
+   "role": "Des annonces par langue, et des prix pour Dragon Ball et Star Wars: Unlimited quand TCGplayer n'en a pas.",
+   "mention": "Autorisation écrite d'usage commercial",
+   "lien": "https://www.cardtrader.com/fr"
+  },
+  {
+   "id": "cardmarket",
+   "nom": "Cardmarket",
+   "famille": "prix",
+   "nature": "Cote européenne",
+   "role": "La cote européenne des cartes Pokémon, Yu-Gi-Oh! et Magic.",
+   "mention": "Prix Cardmarket, relayés par TCGdex, Scryfall et YGOPRODeck",
+   "lien": "https://www.cardmarket.com/fr"
+  },
+  {
+   "id": "tcgplayer",
+   "nom": "TCGplayer (via tcgcsv)",
+   "court": "TCGplayer",
+   "famille": "prix",
+   "nature": "Cote américaine",
+   "role": "La cote américaine des cartes, et les produits scellés avec leurs photos. Il complète aussi les cartes Pokémon et World of Warcraft.",
+   "mention": "This product uses TCGplayer data but is not endorsed or certified by TCGplayer",
+   "lien": "https://www.tcgplayer.com"
+  },
+  {
+   "id": "frankfurter",
+   "nom": "Frankfurter",
+   "famille": "conversion",
+   "horsSchema": true,
+   "role": "Convertit en euros les prix en dollars.",
+   "mention": "Taux de référence de la Banque centrale européenne",
+   "lien": "https://frankfurter.dev"
+  }
+ ],
+ "jeux": [
+  {
+   "id": "pokemon",
+   "nom": "Pokémon",
+   "couleur": "#F5C93B",
+   "embleme": "/assets/vitrine/emb-pokemon.svg",
+   "cartes": {
+    "fr": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 20233,
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "tcgdex",
+        "etat": "couvert",
+        "apport": "Extensions, noms et numéros français"
+       }
+      ]
+     },
+     "images": {
+      "etat": "partiel",
+      "part": 85,
+      "texte": "Tu peux choisir de voir l'image d'une autre langue quand la française manque : la part monte alors à 97 %.",
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "tcgdex",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Image de la carte française"
+       },
+       {
+        "id": "pokemontcg",
+        "etat": "partiel",
+        "rang": 2,
+        "apport": "Image de secours, quand la première manque"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "couvert",
+      "texte": "La cote européenne est commune à toutes les langues.",
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en français, quand il y en a assez",
+        "etiquette": "Cote FR"
+       },
+       {
+        "id": "cardtrader",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en français, quand il y en a assez",
+        "etiquette": "Cote FR"
+       },
+       {
+        "id": "cardmarket",
+        "etat": "couvert",
+        "rang": 2,
+        "apport": "Cote européenne, toutes langues confondues",
+        "etiquette": "Cote toutes langues"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "rang": 3,
+        "apport": "Prix de la carte anglaise, converti en euros",
+        "etiquette": "Cote EN (carte FR)"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 21439,
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "tcgdex",
+        "etat": "couvert",
+        "apport": "Extensions, noms et numéros anglais"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "part": 92,
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "tcgdex",
+        "etat": "couvert",
+        "rang": 1,
+        "apport": "Image de la carte anglaise"
+       },
+       {
+        "id": "pokemontcg",
+        "etat": "partiel",
+        "rang": 2,
+        "apport": "Image de secours, quand la première manque"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "couvert",
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "rang": 1,
+        "apport": "Cote américaine, convertie en euros",
+        "etiquette": "Cote EN"
+       },
+       {
+        "id": "cardmarket",
+        "etat": "couvert",
+        "rang": 2,
+        "apport": "Cote européenne, toutes langues confondues",
+        "etiquette": "Cote toutes langues"
+       },
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 3,
+        "apport": "Annonces, quand aucune cote n'existe",
+        "etiquette": "Cote toutes langues"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 27520,
+      "releve": "2026-12-21",
+      "sources": [
+       {
+        "id": "tcgdex",
+        "etat": "partiel",
+        "apport": "Extensions et noms japonais"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Les cartes que la première source n'a pas"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "part": 96,
+      "releve": "2026-12-21",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Image de la carte japonaise"
+       },
+       {
+        "id": "tcgdex",
+        "etat": "partiel",
+        "apport": "Image de la carte japonaise"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "Certaines cartes japonaises anciennes n'ont pas de prix.",
+      "releve": "2026-12-21",
+      "sources": [
+       {
+        "id": "cardmarket",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Cote européenne de la carte japonaise",
+        "etiquette": "Cote JA"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "rang": 2,
+        "apport": "Cote américaine de la carte japonaise",
+        "etiquette": "Cote JA"
+       },
+       {
+        "id": "cardtrader",
+        "etat": "partiel",
+        "rang": 3,
+        "apport": "Annonces en japonais",
+        "etiquette": "Cote JA"
+       },
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 3,
+        "apport": "Annonces en japonais",
+        "etiquette": "Cote JA"
+       }
+      ]
+     }
+    }
+   },
+   "scelles": {
+    "fr": {
+     "liste": {
+      "etat": "partiel",
+      "nombre": 2243,
+      "texte": "Les éditions françaises que nous savons reconnaître.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Éditions françaises reconnues à partir du produit anglais"
+       }
+      ]
+     },
+     "images": {
+      "etat": "repere",
+      "part": 100,
+      "texte": "La photo est celle du produit anglais.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Photo du produit anglais"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "part": 6,
+      "partRepere": 59,
+      "texte": "6 % des produits ont un prix français. 59 % affichent le prix anglais, étiqueté « Réf. anglaise ».",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces françaises, quand il y en a assez",
+        "etiquette": "Annonces eBay FR"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "rang": 2,
+        "apport": "Prix du produit anglais, étiqueté « Réf. anglaise »",
+        "etiquette": "Réf. anglaise"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 3010,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "part": 100,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Photo du produit"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "part": 64,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "partiel",
+      "nombre": 340,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Produits japonais"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "part": 100,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Photo du produit japonais"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "part": 61,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    }
+   },
+   "manque": {
+    "cartes": [
+     "15 % des cartes françaises n'ont pas encore leur image.",
+     "Les cartes du jeu mobile Pokémon Pocket ne sont pas suivies."
+    ],
+    "scelles": [
+     "Peu de scellés ont un vrai prix français.",
+     "Des coffrets sortis seulement en France peuvent manquer."
+    ]
+   }
+  },
+  {
+   "id": "yugioh",
+   "nom": "Yu-Gi-Oh!",
+   "couleur": "#B189E8",
+   "embleme": "/assets/vitrine/emb-yugioh.svg",
+   "cartes": {
+    "fr": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 14928,
+      "texte": "Le nom est français sur presque toutes les cartes. Les extensions gardent leur nom anglais.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ygoprodeck",
+        "etat": "couvert",
+        "rang": 1,
+        "apport": "Cartes et noms français"
+       },
+       {
+        "id": "yugipedia",
+        "etat": "partiel",
+        "rang": 2,
+        "apport": "Noms français qui manquent ailleurs"
+       }
+      ]
+     },
+     "images": {
+      "etat": "repere",
+      "part": 100,
+      "texte": "L'image est celle de la carte anglaise.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ygoprodeck",
+        "etat": "repere",
+        "apport": "Image de la carte anglaise"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "partRepere": 95,
+      "texte": "Sans annonce française, le prix affiché est la « Cote de la version anglaise ».",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en français, quand il y en a assez",
+        "etiquette": "Cote FR"
+       },
+       {
+        "id": "cardtrader",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en français, quand il y en a assez",
+        "etiquette": "Cote FR"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "rang": 2,
+        "apport": "Prix anglais de l'impression précise"
+       },
+       {
+        "id": "cardmarket",
+        "etat": "repere",
+        "rang": 3,
+        "apport": "Cote de la version anglaise",
+        "etiquette": "Cote de la version anglaise"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 14928,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ygoprodeck",
+        "etat": "couvert",
+        "apport": "Cartes, extensions et raretés"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "part": 100,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ygoprodeck",
+        "etat": "couvert",
+        "apport": "Image de la carte"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "couvert",
+      "part": 95,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en anglais, quand il y en a assez",
+        "etiquette": "Cote EN"
+       },
+       {
+        "id": "cardtrader",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en anglais, quand il y en a assez",
+        "etiquette": "Cote EN"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "rang": 2,
+        "apport": "Prix de l'impression précise"
+       },
+       {
+        "id": "cardmarket",
+        "etat": "couvert",
+        "rang": 3,
+        "apport": "Cote européenne de la carte",
+        "etiquette": "Cote toutes langues"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "texte": "Aucune source japonaise pour l'instant."
+    }
+   },
+   "scelles": {
+    "fr": {
+     "liste": {
+      "etat": "partiel",
+      "nombre": 1052,
+      "texte": "Les éditions françaises que nous savons reconnaître.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Éditions françaises reconnues à partir du produit anglais"
+       }
+      ]
+     },
+     "images": {
+      "etat": "repere",
+      "part": 100,
+      "texte": "La photo est celle du produit anglais.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Photo du produit anglais"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "part": 0,
+      "partRepere": 57,
+      "texte": "Presque tous les prix sont ceux du produit anglais, étiquetés « Réf. anglaise ».",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces françaises, quand il y en a assez",
+        "etiquette": "Annonces eBay FR"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "rang": 2,
+        "apport": "Prix du produit anglais, étiqueté « Réf. anglaise »",
+        "etiquette": "Réf. anglaise"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 1231,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "part": 100,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Photo du produit"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "part": 57,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "texte": "Aucune source japonaise pour l'instant."
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de cartes japonaises.",
+     "Pas d'image de la carte française."
+    ],
+    "scelles": [
+     "Pas de scellés japonais.",
+     "Presque aucun vrai prix français."
+    ]
+   }
+  },
+  {
+   "id": "onepiece",
+   "nom": "One Piece",
+   "couleur": "#F2706C",
+   "embleme": "/assets/vitrine/emb-onepiece.svg",
+   "cartes": {
+    "fr": {
+     "etat": "absent",
+     "texte": "Aucune source française pour l'instant."
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 3909,
+      "texte": "Nombre relevé sur les 24 extensions principales. Les decks et les promos s'y ajoutent.",
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "optcg",
+        "etat": "couvert",
+        "apport": "Cartes, versions illustrées, decks et promos"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "optcg",
+        "etat": "couvert",
+        "apport": "Image de la carte"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "couvert",
+      "part": 100,
+      "texte": "Mesuré sur les 24 extensions principales.",
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en anglais, quand il y en a assez",
+        "etiquette": "Cote EN"
+       },
+       {
+        "id": "cardtrader",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en anglais, quand il y en a assez",
+        "etiquette": "Cote EN"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "rang": 2,
+        "apport": "Cote américaine, convertie en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "texte": "Aucune source japonaise pour l'instant."
+    }
+   },
+   "scelles": {
+    "fr": {
+     "liste": {
+      "etat": "partiel",
+      "nombre": 153,
+      "texte": "Les éditions françaises que nous savons reconnaître.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Éditions françaises reconnues à partir du produit anglais"
+       }
+      ]
+     },
+     "images": {
+      "etat": "repere",
+      "part": 100,
+      "texte": "La photo est celle du produit anglais.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Photo du produit anglais"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "part": 21,
+      "partRepere": 64,
+      "texte": "21 % des produits ont un prix français. 64 % affichent le prix anglais, étiqueté « Réf. anglaise ».",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces françaises, quand il y en a assez",
+        "etiquette": "Annonces eBay FR"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "rang": 2,
+        "apport": "Prix du produit anglais, étiqueté « Réf. anglaise »",
+        "etiquette": "Réf. anglaise"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 468,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "part": 100,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Photo du produit"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "part": 80,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "texte": "Aucune source japonaise pour l'instant."
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de cartes françaises ni japonaises."
+    ],
+    "scelles": [
+     "Pas de scellés japonais.",
+     "Toutes les éditions françaises ne sont pas reconnues."
+    ]
+   }
+  },
+  {
+   "id": "lorcana",
+   "nom": "Disney Lorcana",
+   "couleur": "#35C6BC",
+   "embleme": "/assets/vitrine/emb-lorcana.svg",
+   "cartes": {
+    "fr": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 3463,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "lorcanajson",
+        "etat": "couvert",
+        "apport": "Chapitres, noms et numéros français"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "part": 100,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "lorcanajson",
+        "etat": "couvert",
+        "apport": "Image de la carte française"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "partRepere": 99,
+      "texte": "Sans annonce française, le prix affiché est celui de la carte anglaise.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en français, quand il y en a assez",
+        "etiquette": "Cote FR"
+       },
+       {
+        "id": "cardtrader",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en français, quand il y en a assez",
+        "etiquette": "Cote FR"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "rang": 2,
+        "apport": "Prix de la carte anglaise, converti en euros",
+        "etiquette": "Cote EN (carte FR)"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 3556,
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "lorcanajson",
+        "etat": "couvert",
+        "apport": "Chapitres, noms et numéros anglais"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "part": 100,
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "lorcanajson",
+        "etat": "couvert",
+        "apport": "Image de la carte anglaise"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "couvert",
+      "part": 99,
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en anglais, quand il y en a assez",
+        "etiquette": "Cote EN"
+       },
+       {
+        "id": "cardtrader",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en anglais, quand il y en a assez",
+        "etiquette": "Cote EN"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "rang": 2,
+        "apport": "Cote américaine, convertie en euros",
+        "etiquette": "Cote EN"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "texte": "Le jeu existe au Japon, mais nous n'avons pas de source."
+    }
+   },
+   "scelles": {
+    "fr": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 181,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Éditions françaises reconnues à partir du produit anglais"
+       }
+      ]
+     },
+     "images": {
+      "etat": "repere",
+      "part": 100,
+      "texte": "La photo est celle du produit anglais.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Photo du produit anglais"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "part": 9,
+      "partRepere": 87,
+      "texte": "9 % des produits ont un prix français. 87 % affichent le prix anglais, étiqueté « Réf. anglaise ».",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces françaises, quand il y en a assez",
+        "etiquette": "Annonces eBay FR"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "rang": 2,
+        "apport": "Prix du produit anglais, étiqueté « Réf. anglaise »",
+        "etiquette": "Réf. anglaise"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 192,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "part": 100,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Photo du produit"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "couvert",
+      "part": 95,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "rang": 1,
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "texte": "Aucune source japonaise pour l'instant."
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de cartes japonaises.",
+     "Peu de cartes ont un vrai prix français."
+    ],
+    "scelles": [
+     "Pas de scellés japonais.",
+     "Peu de vrais prix français."
+    ]
+   }
+  },
+  {
+   "id": "magic",
+   "nom": "Magic",
+   "couleur": "#C0A183",
+   "embleme": "/assets/vitrine/emb-magic.svg",
+   "cartes": {
+    "fr": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 60402,
+      "texte": "Les extensions jamais sorties en français restent vides dans cette langue.",
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "scryfall",
+        "etat": "couvert",
+        "apport": "Extensions, noms et numéros français"
+       }
+      ]
+     },
+     "images": {
+      "etat": "partiel",
+      "texte": "Pour les cartes d'avant 2005, l'image est souvent celle de la carte anglaise.",
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "scryfall",
+        "etat": "partiel",
+        "apport": "Image de la carte française"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "couvert",
+      "texte": "La cote européenne est commune à toutes les langues. Quelques éditions anciennes affichent la « Cote de la version anglaise ».",
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en français, quand il y en a assez",
+        "etiquette": "Cote FR"
+       },
+       {
+        "id": "cardtrader",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en français, quand il y en a assez",
+        "etiquette": "Cote FR"
+       },
+       {
+        "id": "cardmarket",
+        "etat": "couvert",
+        "rang": 2,
+        "apport": "Cote européenne, toutes langues confondues",
+        "etiquette": "Cote toutes langues"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "rang": 3,
+        "apport": "Cote américaine, convertie en euros",
+        "etiquette": "Cote EN (carte FR)"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 97477,
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "scryfall",
+        "etat": "couvert",
+        "apport": "Extensions, noms et numéros anglais"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "scryfall",
+        "etat": "couvert",
+        "apport": "Image de la carte anglaise"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "couvert",
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "rang": 1,
+        "apport": "Cote américaine, convertie en euros",
+        "etiquette": "Cote EN"
+       },
+       {
+        "id": "cardmarket",
+        "etat": "couvert",
+        "rang": 2,
+        "apport": "Cote européenne, toutes langues confondues",
+        "etiquette": "Cote toutes langues"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 63783,
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "scryfall",
+        "etat": "couvert",
+        "apport": "Extensions, noms et numéros japonais"
+       }
+      ]
+     },
+     "images": {
+      "etat": "partiel",
+      "texte": "Les cartes les plus anciennes peuvent ne pas avoir d'image.",
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "scryfall",
+        "etat": "partiel",
+        "apport": "Image de la carte japonaise"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "couvert",
+      "texte": "La cote européenne est commune à toutes les langues.",
+      "releve": "2026-12-20",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en japonais, quand il y en a assez",
+        "etiquette": "Cote JA"
+       },
+       {
+        "id": "cardtrader",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en japonais, quand il y en a assez",
+        "etiquette": "Cote JA"
+       },
+       {
+        "id": "cardmarket",
+        "etat": "couvert",
+        "rang": 2,
+        "apport": "Cote européenne, toutes langues confondues",
+        "etiquette": "Cote toutes langues"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "rang": 3,
+        "apport": "Cote américaine, convertie en euros",
+        "etiquette": "Cote EN (carte JA)"
+       }
+      ]
+     }
+    }
+   },
+   "scelles": {
+    "fr": {
+     "liste": {
+      "etat": "partiel",
+      "nombre": 2098,
+      "texte": "Les éditions françaises que nous savons reconnaître.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Éditions françaises reconnues à partir du produit anglais"
+       }
+      ]
+     },
+     "images": {
+      "etat": "repere",
+      "part": 100,
+      "texte": "La photo est celle du produit anglais.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Photo du produit anglais"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "part": 0,
+      "partRepere": 69,
+      "texte": "Presque tous les prix sont ceux du produit anglais, étiquetés « Réf. anglaise ».",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces françaises, quand il y en a assez",
+        "etiquette": "Annonces eBay FR"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "rang": 2,
+        "apport": "Prix du produit anglais, étiqueté « Réf. anglaise »",
+        "etiquette": "Réf. anglaise"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 3856,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "part": 100,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Photo du produit"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "part": 73,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "texte": "Aucune source japonaise pour l'instant."
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Les images françaises d'avant 2005 sont souvent en anglais."
+    ],
+    "scelles": [
+     "Pas de scellés japonais.",
+     "Presque aucun vrai prix français."
+    ]
+   }
+  },
+  {
+   "id": "starwarsunlimited",
+   "nom": "Star Wars: Unlimited",
+   "couleur": "#A9B2C4",
+   "embleme": "/assets/vitrine/emb-starwarsunlimited.svg",
+   "note": "Liste des cartes arrêtée en décembre 2026",
+   "cartes": {
+    "fr": {
+     "liste": {
+      "etat": "partiel",
+      "nombre": 10795,
+      "texte": "La liste est arrêtée en décembre 2026. Les cartes sorties depuis n'y sont pas.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ffg",
+        "etat": "partiel",
+        "apport": "Extensions, noms et numéros français, jusqu'en décembre 2026"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "part": 100,
+      "texte": "Une carte sur dix environ montre son image anglaise.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ffg",
+        "etat": "couvert",
+        "apport": "Image de la carte"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "partRepere": 93,
+      "texte": "Sans annonce française, le prix affiché est celui de la carte anglaise.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en français, quand il y en a assez",
+        "etiquette": "Cote FR"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "rang": 2,
+        "apport": "Prix de la carte anglaise, converti en euros",
+        "etiquette": "Cote EN (carte FR)"
+       },
+       {
+        "id": "cardtrader",
+        "etat": "repere",
+        "rang": 3,
+        "apport": "Les cartes que TCGplayer ne cote pas",
+        "etiquette": "Cote EN (carte FR)"
+       }
+      ]
+     }
+    },
+    "en": {
+     "etat": "absent",
+     "texte": "La liste s'est arrêtée en décembre 2026, sans l'anglais."
+    },
+    "ja": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'a jamais été imprimé en japonais."
+    }
+   },
+   "scelles": {
+    "fr": {
+     "liste": {
+      "etat": "partiel",
+      "nombre": 76,
+      "texte": "Les éditions françaises que nous savons reconnaître.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Éditions françaises reconnues à partir du produit anglais"
+       }
+      ]
+     },
+     "images": {
+      "etat": "repere",
+      "part": 100,
+      "texte": "La photo est celle du produit anglais.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Photo du produit anglais"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "part": 3,
+      "partRepere": 92,
+      "texte": "3 % des produits ont un prix français. 92 % affichent le prix anglais, étiqueté « Réf. anglaise ».",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces françaises, quand il y en a assez",
+        "etiquette": "Annonces eBay FR"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "rang": 2,
+        "apport": "Prix du produit anglais, étiqueté « Réf. anglaise »",
+        "etiquette": "Réf. anglaise"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 121,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "part": 100,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Photo du produit"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "part": 87,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'a jamais été imprimé en japonais."
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Les cartes sorties après décembre 2026.",
+     "Pas de cartes anglaises."
+    ],
+    "scelles": [
+     "Toutes les éditions françaises ne sont pas reconnues."
+    ]
+   }
+  },
+  {
+   "id": "dragonball",
+   "nom": "Dragon Ball",
+   "couleur": "#F58A4E",
+   "embleme": "/assets/vitrine/emb-dragonball.svg",
+   "note": "Masters : cartes et scellés. Fusion World : scellés seulement",
+   "precisions": [
+    {
+     "nom": "Masters",
+     "texte": "Cartes en français. Scellés en français et en anglais. Jamais imprimé en japonais."
+    },
+    {
+     "nom": "Fusion World",
+     "texte": "Scellés en anglais seulement, aucune carte. Jamais imprimé en français."
+    }
+   ],
+   "cartes": {
+    "fr": {
+     "liste": {
+      "etat": "partiel",
+      "nombre": 7433,
+      "texte": "Masters seulement. Aucune carte de Fusion World.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "bandai",
+        "etat": "couvert",
+        "apport": "Cartes de Masters, avec leur nom français"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "part": 100,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "bandai",
+        "etat": "couvert",
+        "apport": "Image de la carte française"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "partRepere": 91,
+      "texte": "Sans annonce française, le prix affiché est celui de la carte anglaise.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en français, quand il y en a assez",
+        "etiquette": "Cote FR"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "rang": 2,
+        "apport": "Prix de la carte anglaise, converti en euros",
+        "etiquette": "Cote EN (carte FR)"
+       },
+       {
+        "id": "cardtrader",
+        "etat": "repere",
+        "rang": 3,
+        "apport": "Les cartes que TCGplayer ne cote pas",
+        "etiquette": "Cote EN (carte FR)"
+       }
+      ]
+     }
+    },
+    "en": {
+     "etat": "absent",
+     "texte": "Ni Masters ni Fusion World pour l'instant."
+    },
+    "ja": {
+     "etat": "absent",
+     "texte": "Masters n'a jamais été imprimé en japonais. Fusion World existe en japonais, mais nous ne l'avons pas."
+    }
+   },
+   "scelles": {
+    "fr": {
+     "liste": {
+      "etat": "partiel",
+      "nombre": 179,
+      "texte": "Les éditions françaises que nous savons reconnaître.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Éditions françaises reconnues à partir du produit anglais"
+       }
+      ]
+     },
+     "images": {
+      "etat": "repere",
+      "part": 100,
+      "texte": "La photo est celle du produit anglais.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Photo du produit anglais"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "part": 0,
+      "partRepere": 59,
+      "texte": "Presque tous les prix sont ceux du produit anglais, étiquetés « Réf. anglaise ».",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces françaises, quand il y en a assez",
+        "etiquette": "Annonces eBay FR"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "rang": 2,
+        "apport": "Prix du produit anglais, étiqueté « Réf. anglaise »",
+        "etiquette": "Réf. anglaise"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 574,
+      "texte": "Masters et Fusion World réunis.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "part": 100,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Photo du produit"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "part": 58,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "texte": "Masters n'a jamais été imprimé en japonais. Fusion World existe en japonais, mais nous ne l'avons pas."
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Aucune carte de Fusion World.",
+     "Pas de cartes anglaises de Masters."
+    ],
+    "scelles": [
+     "Pas de scellés japonais de Fusion World.",
+     "Presque aucun vrai prix français."
+    ]
+   }
+  },
+  {
+   "id": "wow",
+   "nom": "World of Warcraft TCG",
+   "couleur": "#58A6DD",
+   "embleme": "/assets/vitrine/emb-wow.svg",
+   "cartes": {
+    "fr": {
+     "etat": "absent",
+     "texte": "Aucune source française pour l'instant."
+    },
+    "en": {
+     "liste": {
+      "etat": "partiel",
+      "nombre": 5509,
+      "texte": "Quelques extensions sont incomplètes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "wowwiki",
+        "etat": "couvert",
+        "apport": "Extensions, noms et numéros anglais"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Les cartes absentes du wiki"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "part": 99,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "wowwiki",
+        "etat": "couvert",
+        "apport": "Image de la carte"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Image des cartes absentes du wiki"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "part": 49,
+      "texte": "Le jeu n'est plus édité : beaucoup de cartes ne se vendent presque plus.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces en anglais, quand il y en a assez",
+        "etiquette": "Cote EN"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "rang": 2,
+        "apport": "Cote américaine, convertie en euros",
+        "etiquette": "Cote EN"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "texte": "Aucune source japonaise pour l'instant."
+    }
+   },
+   "scelles": {
+    "fr": {
+     "liste": {
+      "etat": "partiel",
+      "nombre": 43,
+      "texte": "Les éditions françaises que nous savons reconnaître.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Éditions françaises reconnues à partir du produit anglais"
+       }
+      ]
+     },
+     "images": {
+      "etat": "repere",
+      "part": 100,
+      "texte": "La photo est celle du produit anglais.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Photo du produit anglais"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "part": 0,
+      "partRepere": 25,
+      "texte": "Presque tous les prix sont ceux du produit anglais, étiquetés « Réf. anglaise ».",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Annonces françaises, quand il y en a assez",
+        "etiquette": "Annonces eBay FR"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "rang": 2,
+        "apport": "Prix du produit anglais, étiqueté « Réf. anglaise »",
+        "etiquette": "Réf. anglaise"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 64,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "couvert",
+      "part": 100,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Photo du produit"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "part": 20,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "texte": "Aucune source japonaise pour l'instant."
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de cartes françaises ni japonaises.",
+     "Une carte sur deux n'a pas de prix."
+    ],
+    "scelles": [
+     "Pas de scellés japonais.",
+     "Peu de prix : le jeu n'est plus édité."
+    ]
+   }
+  }
+ ]
+}
