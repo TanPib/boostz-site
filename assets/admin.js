@@ -12,7 +12,7 @@ import { loadData, renderData, dataRedCount } from './data.js?v=2026-10-19g';
 import { renderBeta, onPlatform, platformText, profileText, platformFilter, platformCounts, testPill } from './beta.js?v=2026-11-15a';
 import { loadTodo, renderTodo, todoMineCount } from './todo.js?v=2026-10-19g';
 import { loadSources, renderSources, sourcesCutCount } from './sources.js';
-import { loadVenues, renderVenues, venuesPendingCount, selectVenueRequest, selectDirectoryVenue } from './venues.js?v=2026-12-25a';
+import { loadVenues, renderVenues, venuesPendingCount, selectVenueRequest, selectDirectoryVenue } from './venues.js?v=2026-12-25b';
 import { renderAudience } from './audience.js?v=2026-10-19g';
 import { renderCrashes } from './plantages.js?v=2026-10-19j';
 import { renderScans } from './scans.js?v=2026-12-23a';

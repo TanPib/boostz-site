@@ -1370,7 +1370,7 @@ async function regenerateCounter(ctx, v) {
   const ref = counterRefOf(v);
   const ok = await ctx.ask({
     title: 'Régénérer le QR code ' + ref,
-    text: 'L’étiquette QR collée chez ' + v.name + ' cessera de marcher tout de suite : la scanner ne rapportera plus rien. La référence ' + ref + ' ne change pas, seul le code du QR change. Il faudra imprimer la nouvelle étiquette et l’envoyer à la boutique, qui la collera sur l’ancienne.',
+    text: 'L’étiquette QR collée chez ' + v.name + ' cessera de marcher tout de suite : la scanner ne rapportera plus rien. La référence ' + ref + ' ne change pas, seul le code du QR change. Il faudra imprimer la nouvelle étiquette et l’envoyer à la boutique, qui la collera par-dessus l’ancienne, en la recouvrant entièrement : un ancien QR resté visible ne rapporte plus rien et ferait croire à une panne.',
     confirmLabel: 'Régénérer', tone: 'red'
   });
   if (!ok) return;
@@ -1384,7 +1384,7 @@ async function disableCounter(ctx, v) {
   const ref = counterRefOf(v);
   const ok = await ctx.ask({
     title: 'Désactiver le QR code ' + ref,
-    text: 'Le sticker collé chez ' + v.name + ' cessera de marcher tout de suite. C’est le geste pour une boutique qui n’est plus partenaire ; pour un sticker perdu ou qui circule en photo, « Régénérer » plutôt.',
+    text: 'Le QR collé chez ' + v.name + ' cessera de marcher tout de suite : le scanner dira « Ce code n’est plus valable. » C’est le geste pour une boutique qui ne veut plus être partenaire ; demande-lui de retirer le sticker, qui ferait croire à une panne. Pour une étiquette abîmée, perdue ou qui circule en photo, « Régénérer » plutôt.',
     confirmLabel: 'Désactiver', tone: 'red'
   });
   if (!ok) return;
@@ -1584,7 +1584,7 @@ function counterStickersDialog(ctx, { only = null } = {}) {
     put(clear(body),
       el('h2', { class: 'bz-h3', style: { fontSize: '16px' }, text: 'Stickers du comptoir' }),
       el('p', { class: 'bz-small bz-muted', style: { margin: '0', lineHeight: '1.6' },
-        text: 'Le sticker est le même pour toutes les boutiques. Le QR de chacune est une étiquette, imprimée ici et collée dans le carré blanc du sticker, entre ses repères. Un QR régénéré, c’est une étiquette neuve collée sur l’ancienne.' }),
+        text: 'Le sticker est le même pour toutes les boutiques. Le QR de chacune est une étiquette, imprimée ici et collée dans le carré blanc du sticker, entre ses repères. Un QR régénéré, c’est une étiquette neuve collée par-dessus l’ancienne, qu’elle recouvre entièrement.' }),
       el('section', { class: 'bz-stack', style: { gap: '8px' } },
         el('span', { class: 'bz-eyebrow', text: 'Le sticker commun' }),
         el('p', { class: 'bz-small', style: { margin: '0' }, text: 'Pour l’imprimeur, en nombre : 88 × 122 mm, fond perdu de 3 mm compris. Ni QR ni référence, un carré blanc et ses repères.' }),
