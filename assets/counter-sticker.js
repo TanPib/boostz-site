@@ -395,8 +395,12 @@ function composeTemplate(text, lib, url, ref) {
     while (qr.firstChild) qr.removeChild(qr.firstChild);
     for (const node of [...fresh.childNodes]) qr.append(document.importNode(node, true));
     qr.setAttribute('data-url', url);
+    // Le carré blanc, marge comprise, dans le repère du design : la base de
+    // l'étiquette (labelBox).
+    const square = boxIn(root, qr);
 
     const refEl = root.querySelector('[id="ref"]');
+    let refText = refEl;
     if (refEl) writeRef(refEl, ref);
     else {
       // Pas de place prévue : en petit sous le QR, police et couleur du sticker.
@@ -409,7 +413,9 @@ function composeTemplate(text, lib, url, ref) {
       for (const [key, value] of Object.entries(attrs)) t.setAttribute(key, value);
       t.textContent = ref;
       qr.append(t);
+      refText = t;
     }
+    const label = square ? labelBox(root, square, refText) : null;
 
     const vb = root.viewBox && root.viewBox.baseVal;
     const width = vb && vb.width ? vb.width : root.width.baseVal.value;
@@ -435,7 +441,7 @@ function composeTemplate(text, lib, url, ref) {
     const print = widthMm && heightMm
       ? `${fmtMm(widthMm)} × ${fmtMm(heightMm)} mm` + (bleed > 0 ? `, fond perdu de ${fmtMm(bleed)} mm compris` : '')
       : null;
-    return { root, width, height, widthMm, heightMm, print };
+    return { root, width, height, widthMm, heightMm, print, label };
   } finally {
     holder.remove();
     for (const [s, parent, next] of styles) parent.insertBefore(s, next);
@@ -451,6 +457,31 @@ function writeRef(refEl, ref) {
     return;
   }
   spans.forEach((span, i) => { span.textContent = i ? '' : ref; });
+}
+
+// L'étiquette QR, dans le repère du design : le carré blanc du QR rentré de
+// 2 mm sur trois côtés, et en bas, jusque sous la référence (0,3 corps sous sa
+// ligne de base : « B-042 » n'a pas de jambage). Sur le design de 2026 :
+// 52 × 57,3 mm, de 2,6 mm sous l'en-tête sombre à 1 mm au-dessus de la pièce
+// de « Scanne, gagne 50 Boosties ». Les 2 mm rentrés gardent au QR ses
+// 4 modules de marge : 2,98 sur l'étiquette, le reste sur le blanc du sticker.
+// La ligne de base vient de getStartPositionOfChar, pas de getBBox, dont la
+// hauteur dépend de la police chargée (Arial pendant les mesures, DM Sans à
+// l'impression).
+const LABEL = Object.freeze({ inset: 2, belowRef: 0.3 });
+
+function labelBox(root, square, refText) {
+  const top = square.y + LABEL.inset;
+  let bottom = square.y + square.h - LABEL.inset;
+  const toRoot = root.getCTM();
+  const fromText = refText && refText.getCTM();
+  if (toRoot && fromText && refText.getNumberOfChars() > 0) {
+    const m = toRoot.inverse().multiply(fromText);
+    const p = refText.getStartPositionOfChar(0);
+    const size = Number.parseFloat(getComputedStyle(refText).fontSize) || REF_SIZE;
+    bottom = Math.max(bottom, m.b * p.x + m.d * p.y + m.f + LABEL.belowRef * size * Math.abs(m.d));
+  }
+  return { x: square.x + LABEL.inset, y: top, w: square.w - 2 * LABEL.inset, h: bottom - top };
 }
 
 // Un SVG en image n'a accès qu'à ce qu'il contient : DM Sans y est déjà, en
@@ -613,4 +644,304 @@ export async function stickerFiles(url, ref) {
       { name: base + '.png', blob: await stickerPng(geo) }
     ]
   };
+}
+
+// ---------- Le sticker commun et les étiquettes QR (19/12/2026) ----------
+// TanPib, 18/12/2026 : un sticker par boutique ne s'imprime pas en série. Le
+// sticker du comptoir devient LE MÊME pour toutes les boutiques, imprimé en
+// nombre : le design sans QR ni référence, son carré blanc vide et des
+// repères. Le QR de chaque boutique, avec sa référence, est une ÉTIQUETTE,
+// imprimée par la console sur une feuille A4 adhésive et collée dans ce carré.
+// Un QR commun à toutes n'irait pas : le QR est ce qui dit à l'appli dans
+// quelle boutique est le membre (un passage par jour et par boutique, les
+// passages de chacune, le code qu'on régénère quand il circule). Et un code
+// régénéré n'est plus qu'une étiquette neuve, collée sur l'ancienne.
+//
+// L'étiquette est découpée dans le sticker composé de la boutique, celui que
+// « Sticker complet » télécharge (composeTemplate), sur la zone de labelBox :
+// collée, elle redonne ce sticker trait pour trait.
+
+const INKSCAPE_NS = 'http://www.inkscape.org/namespaces/inkscape';
+const GUIDE = Object.freeze({ color: '#CFCAD8', width: 0.25, offset: 0.8, arm: 3 });
+
+// Les repères du sticker commun : un angle en L à chaque coin du haut, à
+// 0,8 mm de l'étiquette, et un trait vertical à chaque coin du bas, qui
+// s'arrête à son bord : un L en bas frôlerait la pièce de « Scanne ».
+export function guidePaths(box) {
+  const { offset: o, arm: a } = GUIDE;
+  const right = box.x + box.w;
+  const bottom = box.y + box.h;
+  return [
+    `M${num(box.x - o)} ${num(box.y - o + a)}V${num(box.y - o)}H${num(box.x - o + a)}`,
+    `M${num(right + o - a)} ${num(box.y - o)}H${num(right + o)}V${num(box.y - o + a)}`,
+    `M${num(box.x - o)} ${num(bottom - a)}V${num(bottom)}`,
+    `M${num(right + o)} ${num(bottom - a)}V${num(bottom)}`
+  ];
+}
+
+// Le sticker commun, depuis un design composé : le carré blanc seul, sans
+// adresse ; ni Z ni référence ; les repères ; un titre et une description à
+// jour pour l'imprimeur.
+function makeCommon(composed) {
+  const { root, label } = composed;
+  const qr = root.querySelector('[id="qr"]');
+  const square = qr.firstElementChild;
+  for (const node of [...qr.childNodes]) if (node !== square) node.remove();
+  qr.removeAttribute('data-url');
+  const logo = root.querySelector('[id="logo-qr"]');
+  if (logo) logo.remove();
+  const refEl = root.querySelector('[id="ref"]');
+  if (refEl) writeRef(refEl, '');
+  const guides = document.createElementNS(SVG_NS, 'g');
+  guides.setAttribute('id', 'reperes-etiquette');
+  guides.setAttributeNS(INKSCAPE_NS, 'inkscape:groupmode', 'layer');
+  guides.setAttributeNS(INKSCAPE_NS, 'inkscape:label', 'reperes-etiquette');
+  for (const d of guidePaths(label)) {
+    const path = document.createElementNS(SVG_NS, 'path');
+    const attrs = { d, fill: 'none', stroke: GUIDE.color, 'stroke-width': num(GUIDE.width), 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
+    for (const [key, value] of Object.entries(attrs)) path.setAttribute(key, value);
+    guides.append(path);
+  }
+  root.insertBefore(guides, root.querySelector('[id="decoupe"]'));
+  const title = root.querySelector('title');
+  if (title) title.textContent = 'Sticker commun du comptoir · Spot boostZ · boutique partenaire';
+  const desc = root.querySelector('desc');
+  if (desc) {
+    desc.textContent = 'Sticker commun du comptoir (19/12/2026), le même pour toutes les boutiques partenaires. Unités : mm. '
+      + (composed.print ? 'Page de ' + composed.print + ' (calque « decoupe », masqué). ' : '')
+      + 'Le carré blanc du calque qr reste vide : l’étiquette QR de chaque boutique (' + fmtMm(label.w) + ' × ' + fmtMm(label.h)
+      + ' mm, sa référence comprise, imprimée par la console) s’y colle, entre les repères du calque reperes-etiquette.';
+  }
+  return composed;
+}
+
+// Les deux fichiers du sticker commun, pour l'imprimeur : { files, print,
+// label }, SVG puis PNG à 600 dpi. Sans le design, rien : il n'y a pas de
+// sticker commun sans lui.
+export async function commonStickerFiles() {
+  const [lib, t] = await Promise.all([loadQrLibrary(), loadTemplate()]);
+  if (t.error) throw new Error('le design du sticker ne se charge pas (' + t.error + ')');
+  const composed = makeCommon(composeTemplate(t.text, lib, 'https://boostz.fr', 'B-000'));
+  if (!composed.label) throw new Error('le design n’a pas de zone QR mesurable');
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + new XMLSerializer().serializeToString(composed.root) + '\n';
+  const base = 'boostz-sticker-comptoir-commun';
+  return {
+    print: composed.print,
+    label: composed.label,
+    files: [
+      { name: base + '.svg', blob: new Blob([xml], { type: 'image/svg+xml' }) },
+      { name: base + '.png', blob: await templatePng(composed) }
+    ]
+  };
+}
+
+// ---------- La planche d'étiquettes ----------
+// Une page A4 par lot, les étiquettes bord à bord (une seule coupe entre deux
+// voisines), centrées : 3 × 4 = 12 étiquettes de 52 × 57,3 mm sur le design de
+// 2026, avec 15 mm au moins sur les côtés et 28 en haut et en bas, pour le
+// titre, les traits de coupe et la légende (la référence et la boutique de
+// chaque case, à sa place). `start` : la première case libre d'une feuille
+// déjà entamée, de 0 à 11.
+export const SHEET = Object.freeze({ widthMm: 210, heightMm: 297, side: 15, band: 28, dpi: 400, quality: 0.92, markGap: 2, mark: 5 });
+
+export function sheetLayout(box, count, start = 0, sheet = SHEET) {
+  const cols = Math.max(1, Math.floor((sheet.widthMm - 2 * sheet.side) / box.w));
+  const rows = Math.max(1, Math.floor((sheet.heightMm - 2 * sheet.band) / box.h));
+  const perPage = cols * rows;
+  const x0 = (sheet.widthMm - cols * box.w) / 2;
+  const y0 = (sheet.heightMm - rows * box.h) / 2;
+  const first = Math.max(0, Math.min(perPage - 1, Math.floor(Number(start) || 0)));
+  const pages = [];
+  for (let i = 0; i < count; i++) {
+    const slot = first + i;
+    const cell = slot % perPage;
+    const col = cell % cols;
+    const row = Math.floor(cell / cols);
+    (pages[Math.floor(slot / perPage)] ||= []).push({ item: i, col, row, x: x0 + col * box.w, y: y0 + row * box.h });
+  }
+  return { cols, rows, perPage, x0, y0, pages };
+}
+
+const clip = (s, n) => (s.length > n ? s.slice(0, n - 1).trimEnd() + '…' : s);
+const LEGEND_FONT = 'Arial, Helvetica, \'Liberation Sans\', sans-serif';
+
+// Une étiquette : les calques qr, logo-qr et ref d'un sticker composé, sans
+// leurs id (ils se répètent sur la planche), sans l'adresse en clair, sans les
+// attributs d'Inkscape.
+function labelParts(root) {
+  const out = [];
+  for (const id of ['qr', 'logo-qr', 'ref']) {
+    const node = root.querySelector(`[id="${id}"]`);
+    if (!node) continue;
+    const copy = node.cloneNode(true);
+    for (const el of [copy, ...copy.querySelectorAll('*')]) {
+      el.removeAttribute('id');
+      el.removeAttribute('data-url');
+      el.removeAttributeNS(INKSCAPE_NS, 'groupmode');
+      el.removeAttributeNS(INKSCAPE_NS, 'label');
+    }
+    out.push(new XMLSerializer().serializeToString(copy));
+  }
+  return out.join('');
+}
+
+// Une page de la planche, en texte SVG (viewBox en mm, taille en pixels).
+function sheetPageXml({ cells, layout, box, labels, styles, title, widthPx, heightPx }) {
+  const { cols, rows, x0, y0 } = layout;
+  const x1 = x0 + cols * box.w;
+  const y1 = y0 + rows * box.h;
+  const { markGap: g, mark: k } = SHEET;
+  const out = [
+    `<svg xmlns="${SVG_NS}" width="${widthPx}" height="${heightPx}" viewBox="0 0 ${SHEET.widthMm} ${SHEET.heightMm}">`,
+    `<defs>${styles}<clipPath id="etiquette"><rect x="${num(box.x)}" y="${num(box.y)}" width="${num(box.w)}" height="${num(box.h)}"/></clipPath></defs>`,
+    `<rect width="${SHEET.widthMm}" height="${SHEET.heightMm}" fill="#FFFFFF"/>`,
+    `<text x="${num(x0)}" y="${num(y0 - 19)}" font-family="${esc(REF_FONT)}" font-weight="700" font-size="3.6" fill="${COLORS.ink}">${esc(title)}</text>`,
+    `<text x="${num(x0)}" y="${num(y0 - 14)}" font-family="${esc(LEGEND_FONT)}" font-size="2.5" fill="${COLORS.ref}">Imprimer en taille réelle (100 %), sur une feuille A4 adhésive. Découper le long des traits.</text>`,
+    `<text x="${num(x0)}" y="${num(y0 - 10.5)}" font-family="${esc(LEGEND_FONT)}" font-size="2.5" fill="${COLORS.ref}">Coller chaque étiquette dans le carré blanc du sticker commun, entre ses repères d’angle.</text>`
+  ];
+  for (const cell of cells) {
+    out.push(`<g transform="translate(${num(cell.x - box.x)} ${num(cell.y - box.y)})"><g clip-path="url(#etiquette)">`
+      + `<rect x="${num(box.x)}" y="${num(box.y)}" width="${num(box.w)}" height="${num(box.h)}" fill="#FFFFFF"/>${labels[cell.item].xml}</g></g>`);
+  }
+  // Les lignes de coupe, claires, puis les traits de coupe hors de la grille.
+  const lines = [];
+  const marks = [];
+  for (let i = 0; i <= cols; i++) {
+    const x = num(x0 + i * box.w);
+    lines.push(`M${x} ${num(y0)}V${num(y1)}`);
+    marks.push(`M${x} ${num(y0 - g - k)}V${num(y0 - g)}M${x} ${num(y1 + g)}V${num(y1 + g + k)}`);
+  }
+  for (let j = 0; j <= rows; j++) {
+    const y = num(y0 + j * box.h);
+    lines.push(`M${num(x0)} ${y}H${num(x1)}`);
+    marks.push(`M${num(x0 - g - k)} ${y}H${num(x0 - g)}M${num(x1 + g)} ${y}H${num(x1 + g + k)}`);
+  }
+  out.push(`<path d="${lines.join('')}" fill="none" stroke="#E2DEE8" stroke-width="0.1"/>`);
+  out.push(`<path d="${marks.join('')}" fill="none" stroke="${COLORS.ink}" stroke-width="0.2"/>`);
+  // La légende : la case de chaque étiquette, à sa place, sous la grille.
+  const colWidth = box.w;
+  const perLine = Math.max(12, Math.floor(colWidth / 1.25));
+  for (const cell of cells) {
+    const l = labels[cell.item];
+    const y = y1 + g + k + 5 + cell.row * 3.6;
+    out.push(`<text x="${num(x0 + cell.col * colWidth)}" y="${num(y)}" font-family="${esc(LEGEND_FONT)}" font-size="2.4" fill="${COLORS.ref}">`
+      + `<tspan font-family="${esc(REF_FONT)}" font-weight="700" fill="${COLORS.ink}">${esc(l.ref)}</tspan>`
+      + `<tspan>${esc(' · ' + clip(l.place, perLine - l.ref.length - 3))}</tspan></text>`);
+  }
+  out.push('</svg>');
+  return out.join('');
+}
+
+// Une page en JPEG : le PDF les prend telles quelles (DCTDecode).
+async function pageJpeg(xml, widthPx, heightPx) {
+  const href = URL.createObjectURL(new Blob([xml], { type: 'image/svg+xml' }));
+  try {
+    const img = new Image();
+    img.src = href;
+    await img.decode();
+    const canvas = document.createElement('canvas');
+    canvas.width = widthPx;
+    canvas.height = heightPx;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, widthPx, heightPx);
+    ctx.drawImage(img, 0, 0, widthPx, heightPx);
+    const blob = await new Promise((resolve, reject) => {
+      canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Le navigateur n’a pas pu peindre la planche.'))), 'image/jpeg', SHEET.quality);
+    });
+    return new Uint8Array(await blob.arrayBuffer());
+  } finally {
+    URL.revokeObjectURL(href);
+  }
+}
+
+const isoDay = (d) => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-');
+const frDay = (d) => [String(d.getDate()).padStart(2, '0'), String(d.getMonth() + 1).padStart(2, '0'), d.getFullYear()].join('/');
+
+// La planche des étiquettes : `items` [{ url, ref, name, city }], dans l'ordre
+// voulu. Rend { name, blob, pages, cols, rows, label }. Une page en image à
+// 400 dpi (un module du QR y fait 19 pixels ; 600 dpi dépasserait ce qu'un
+// iPhone accepte d'un canvas), dans un PDF à la taille A4 exacte.
+export async function labelSheetPdf(items, { start = 0, now = new Date() } = {}) {
+  if (!items.length) throw new Error('aucune étiquette à imprimer');
+  const [lib, t] = await Promise.all([loadQrLibrary(), loadTemplate()]);
+  if (t.error) throw new Error('le design du sticker ne se charge pas (' + t.error + ')');
+  let box = null;
+  let styles = '';
+  const labels = items.map((it) => {
+    const composed = composeTemplate(t.text, lib, it.url, it.ref);
+    if (!composed.label) throw new Error('le design n’a pas de zone QR mesurable');
+    if (!box) {
+      box = composed.label;
+      styles = [...composed.root.querySelectorAll('style')].map((s) => new XMLSerializer().serializeToString(s)).join('');
+    }
+    return { ref: String(it.ref || ''), place: [it.name, it.city].filter(Boolean).join(' · '), xml: labelParts(composed.root) };
+  });
+  const layout = sheetLayout(box, labels.length, start);
+  const widthPx = Math.round(SHEET.widthMm / 25.4 * SHEET.dpi);
+  const heightPx = Math.round(SHEET.heightMm / 25.4 * SHEET.dpi);
+  const pages = [];
+  for (const [i, cells] of layout.pages.entries()) {
+    const title = 'BoostZ · Étiquettes QR du comptoir · ' + frDay(now) + (layout.pages.length > 1 ? ' · page ' + (i + 1) + ' / ' + layout.pages.length : '');
+    const xml = sheetPageXml({ cells, layout, box, labels, styles, title, widthPx, heightPx });
+    pages.push({ jpeg: await pageJpeg(xml, widthPx, heightPx), width: widthPx, height: heightPx });
+  }
+  const bytes = pdfFromJpegPages(pages, { title: 'BoostZ · Étiquettes QR du comptoir · ' + frDay(now) });
+  const name = labels.length === 1
+    ? 'boostz-etiquette-qr-' + fileRef(labels[0].ref) + '.pdf'
+    : 'boostz-etiquettes-qr-' + isoDay(now) + '.pdf';
+  return { name, blob: new Blob([bytes], { type: 'application/pdf' }), pages: pages.length, cols: layout.cols, rows: layout.rows, label: box };
+}
+
+// ---------- Un PDF d'images ----------
+// Le plus petit PDF qui tienne : une page A4 par JPEG, l'image sur toute la
+// page. Sans DOM, pour se tester seul. `pages` : [{ jpeg: Uint8Array, width,
+// height }] en pixels. Le titre va dans /Info, en UTF-16 (les accents).
+const PT_PER_MM = 72 / 25.4;
+
+export function pdfFromJpegPages(pages, { title = '', widthMm = SHEET.widthMm, heightMm = SHEET.heightMm } = {}) {
+  const enc = new TextEncoder();
+  const chunks = [];
+  let length = 0;
+  const offsets = [];
+  const push = (part) => {
+    const bytes = typeof part === 'string' ? enc.encode(part) : part;
+    chunks.push(bytes);
+    length += bytes.length;
+  };
+  const begin = (n) => { offsets[n] = length; push(`${n} 0 obj\n`); };
+  const w = num(widthMm * PT_PER_MM);
+  const h = num(heightMm * PT_PER_MM);
+  const hex = (s) => 'FEFF' + [...s].map((ch) => {
+    const code = ch.codePointAt(0);
+    const units = code > 0xFFFF ? [0xD800 + ((code - 0x10000) >> 10), 0xDC00 + ((code - 0x10000) & 0x3FF)] : [code];
+    return units.map((u) => u.toString(16).toUpperCase().padStart(4, '0')).join('');
+  }).join('');
+
+  push(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2D, 0x31, 0x2E, 0x34, 0x0A, 0x25, 0xE2, 0xE3, 0xCF, 0xD3, 0x0A])); // %PDF-1.4, puis 4 octets hauts
+  const pageIds = pages.map((_, i) => 4 + 3 * i);
+  begin(1); push('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  begin(2); push(`<< /Type /Pages /Kids [${pageIds.map((id) => id + ' 0 R').join(' ')}] /Count ${pages.length} >>\nendobj\n`);
+  begin(3); push(`<< /Title <${hex(title)}> /Producer (BoostZ console) >>\nendobj\n`);
+  pages.forEach((p, i) => {
+    const id = pageIds[i];
+    const content = `q\n${w} 0 0 ${h} 0 0 cm\n/Im0 Do\nQ\n`;
+    begin(id);
+    push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Im0 ${id + 2} 0 R >> >> /Contents ${id + 1} 0 R >>\nendobj\n`);
+    begin(id + 1);
+    push(`<< /Length ${enc.encode(content).length} >>\nstream\n${content}endstream\nendobj\n`);
+    begin(id + 2);
+    push(`<< /Type /XObject /Subtype /Image /Width ${p.width} /Height ${p.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${p.jpeg.length} >>\nstream\n`);
+    push(p.jpeg);
+    push('\nendstream\nendobj\n');
+  });
+  const size = 4 + 3 * pages.length;
+  const xref = length;
+  push(`xref\n0 ${size}\n0000000000 65535 f \n`);
+  for (let n = 1; n < size; n++) push(String(offsets[n]).padStart(10, '0') + ' 00000 n \n');
+  push(`trailer\n<< /Size ${size} /Root 1 0 R /Info 3 0 R >>\nstartxref\n${xref}\n%%EOF\n`);
+  const out = new Uint8Array(length);
+  let at = 0;
+  for (const c of chunks) { out.set(c, at); at += c.length; }
+  return out;
 }

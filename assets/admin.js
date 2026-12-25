@@ -12,7 +12,7 @@ import { loadData, renderData, dataRedCount } from './data.js?v=2026-10-19g';
 import { renderBeta, onPlatform, platformText, profileText, platformFilter, platformCounts, testPill } from './beta.js?v=2026-11-15a';
 import { loadTodo, renderTodo, todoMineCount } from './todo.js?v=2026-10-19g';
 import { loadSources, renderSources, sourcesCutCount } from './sources.js';
-import { loadVenues, renderVenues, venuesPendingCount, selectVenueRequest, selectDirectoryVenue } from './venues.js?v=2026-12-24d';
+import { loadVenues, renderVenues, venuesPendingCount, selectVenueRequest, selectDirectoryVenue } from './venues.js?v=2026-12-25a';
 import { renderAudience } from './audience.js?v=2026-10-19g';
 import { renderCrashes } from './plantages.js?v=2026-10-19j';
 import { renderScans } from './scans.js?v=2026-12-23a';
@@ -2108,7 +2108,15 @@ function detailText(a) {
     // comme le sous-onglet de la console, et non « gérance ».
     case 'venue_request': return (d.decision === 'APPROVED' ? 'Validée' : 'Refusée') + (d.type === 'CLAIM' ? ' · affiliation' : ' · création') + ' · ' + (d.venueName || 'boutique supprimée');
     // Le QR du comptoir : le geste et la référence, jamais le code (il vaut des Boosties).
-    case 'venue_counter_code': return ({ generated: 'Généré', regenerated: 'Régénéré', disabled: 'Désactivé', downloaded: 'Sticker téléchargé' }[d.change] || d.change || '') + (d.ref ? ' · ' + d.ref : '') + (Array.isArray(d.formats) && d.formats.length ? ' · ' + d.formats.join(', ').toUpperCase() : '') + ' · ' + (d.venueName || 'boutique supprimée');
+    // « etiquette » : l'étiquette QR de la planche (19/12/2026), qui remplace le
+    // sticker de la boutique ; « svg » et « png », son sticker complet.
+    case 'venue_counter_code': {
+      const formats = Array.isArray(d.formats) ? d.formats : [];
+      const label = d.change === 'downloaded' && formats.includes('etiquette') ? 'Étiquette QR téléchargée'
+        : ({ generated: 'Généré', regenerated: 'Régénéré', disabled: 'Désactivé', downloaded: 'Sticker téléchargé' }[d.change] || d.change || '');
+      const files = formats.filter((f) => f !== 'etiquette');
+      return label + (d.ref ? ' · ' + d.ref : '') + (files.length ? ' · ' + files.join(', ').toUpperCase() : '') + ' · ' + (d.venueName || 'boutique supprimée');
+    }
     case 'venue_partner': return (d.partner ? 'Devient partenaire · ' : 'N’est plus partenaire · ') + (d.venueName || 'boutique supprimée');
     case 'venue_manager': return (d.change === 'removed' ? 'Gérant retiré · ' : 'Gérant ajouté · ') + (d.venueName || 'boutique supprimée');
     case 'venue_reply': return (d.hidden ? 'Masquée · ' : 'Réaffichée · ') + (d.venueName || 'boutique supprimée');
