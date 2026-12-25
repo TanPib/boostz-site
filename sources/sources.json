@@ -1,5 +1,17 @@
 {
  "majLe": "2026-12-25",
+ "modes": [
+  {
+   "id": "auto",
+   "nom": "Automatique",
+   "texte": "BoostZ a la liste : tu cherches ta carte et tu l'ajoutes."
+  },
+  {
+   "id": "saisie",
+   "nom": "À saisir",
+   "texte": "BoostZ n'a pas la liste : tu écris ta carte. Pour la plupart des jeux, son prix se trouve tout seul."
+  }
+ ],
  "types": [
   {
    "id": "cartes",
@@ -64,6 +76,11 @@
    "id": "repere",
    "nom": "Autre langue",
    "texte": "Le prix ou l'image d'une autre langue sert de repère. Pour un prix, l'appli l'écrit : « Réf. anglaise »."
+  },
+  {
+   "id": "saisie",
+   "nom": "À saisir",
+   "texte": "C'est toi qui l'écris, ou qui prends la photo."
   },
   {
    "id": "absent",
@@ -141,7 +158,7 @@
    "id": "bandai",
    "nom": "Bandai",
    "famille": "catalogue",
-   "role": "Les cartes Dragon Ball Super Card Game Masters, en français.",
+   "role": "Les cartes Dragon Ball (Masters), en français.",
    "mention": "© Bird Studio/Shueisha, Toei Animation, Bandai",
    "lien": "https://www.dbs-cardgame.com/europe-fr/"
   },
@@ -186,7 +203,7 @@
    "court": "TCGplayer",
    "famille": "prix",
    "nature": "Cote américaine",
-   "role": "La cote américaine des cartes, et les produits scellés avec leurs photos. Il complète aussi les cartes Pokémon et World of Warcraft.",
+   "role": "La cote américaine des cartes, et les produits scellés avec leurs photos. Il complète aussi plusieurs listes de cartes, et donne le prix des cartes que tu écris.",
    "mention": "This product uses TCGplayer data but is not endorsed or certified by TCGplayer",
    "lien": "https://www.tcgplayer.com"
   },
@@ -198,6 +215,14 @@
    "role": "Convertit en euros les prix en dollars.",
    "mention": "Taux de référence de la Banque centrale européenne",
    "lien": "https://frankfurter.dev"
+  },
+  {
+   "id": "membre",
+   "nom": "Toi",
+   "famille": "membre",
+   "horsListe": true,
+   "nature": "Écrit à la main",
+   "role": "Pour les jeux à saisir, tu écris ta carte et tu la prends en photo si tu veux. Sans cote, tu écris aussi son prix."
   }
  ],
  "jeux": [
@@ -548,7 +573,8 @@
      "Peu de scellés ont un vrai prix français.",
      "Des coffrets sortis seulement en France peuvent manquer."
     ]
-   }
+   },
+   "mode": "auto"
   },
   {
    "id": "yugioh",
@@ -796,7 +822,8 @@
      "Pas de scellés japonais.",
      "Presque aucun vrai prix français."
     ]
-   }
+   },
+   "mode": "auto"
   },
   {
    "id": "onepiece",
@@ -819,6 +846,11 @@
         "id": "optcg",
         "etat": "couvert",
         "apport": "Cartes, versions illustrées, decks et promos"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Les cartes DON!! et des promos qui manquent ailleurs"
        }
       ]
      },
@@ -830,6 +862,11 @@
         "id": "optcg",
         "etat": "couvert",
         "apport": "Image de la carte"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Image des cartes DON!! et de ces promos"
        }
       ]
      },
@@ -971,7 +1008,8 @@
      "Pas de scellés japonais.",
      "Toutes les éditions françaises ne sont pas reconnues."
     ]
-   }
+   },
+   "mode": "auto"
   },
   {
    "id": "lorcana",
@@ -1197,7 +1235,8 @@
      "Pas de scellés japonais.",
      "Peu de vrais prix français."
     ]
-   }
+   },
+   "mode": "auto"
   },
   {
    "id": "magic",
@@ -1478,7 +1517,8 @@
      "Pas de scellés japonais.",
      "Presque aucun vrai prix français."
     ]
-   }
+   },
+   "mode": "auto"
   },
   {
    "id": "starwarsunlimited",
@@ -1659,36 +1699,31 @@
     "scelles": [
      "Toutes les éditions françaises ne sont pas reconnues."
     ]
-   }
+   },
+   "mode": "auto"
   },
   {
    "id": "dragonball",
    "nom": "Dragon Ball",
    "couleur": "#F58A4E",
    "embleme": "/assets/vitrine/emb-dragonball.svg",
-   "note": "Masters : cartes et scellés. Fusion World : scellés seulement",
-   "precisions": [
-    {
-     "nom": "Masters",
-     "texte": "Cartes en français. Scellés en français et en anglais. Jamais imprimé en japonais."
-    },
-    {
-     "nom": "Fusion World",
-     "texte": "Scellés en anglais seulement, aucune carte. Jamais imprimé en français."
-    }
-   ],
+   "note": "Le jeu Masters. Fusion World est un jeu à part",
    "cartes": {
     "fr": {
      "liste": {
-      "etat": "partiel",
+      "etat": "couvert",
       "nombre": 7433,
-      "texte": "Masters seulement. Aucune carte de Fusion World.",
       "releve": "2026-12-25",
       "sources": [
        {
         "id": "bandai",
         "etat": "couvert",
         "apport": "Cartes de Masters, avec leur nom français"
+       },
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Deux extensions que Bandai ne liste pas, sans image"
        }
       ]
      },
@@ -1736,11 +1771,12 @@
     },
     "en": {
      "etat": "absent",
-     "texte": "Ni Masters ni Fusion World pour l'instant."
+     "texte": "Aucune source anglaise pour l'instant."
     },
     "ja": {
      "etat": "absent",
-     "texte": "Masters n'a jamais été imprimé en japonais. Fusion World existe en japonais, mais nous ne l'avons pas."
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'a jamais été imprimé en japonais."
     }
    },
    "scelles": {
@@ -1798,8 +1834,7 @@
     "en": {
      "liste": {
       "etat": "couvert",
-      "nombre": 574,
-      "texte": "Masters et Fusion World réunis.",
+      "nombre": 390,
       "releve": "2026-12-25",
       "sources": [
        {
@@ -1823,7 +1858,7 @@
      },
      "prix": {
       "etat": "partiel",
-      "part": 58,
+      "part": 49,
       "releve": "2026-12-25",
       "sources": [
        {
@@ -1837,19 +1872,20 @@
     },
     "ja": {
      "etat": "absent",
-     "texte": "Masters n'a jamais été imprimé en japonais. Fusion World existe en japonais, mais nous ne l'avons pas."
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'a jamais été imprimé en japonais."
     }
    },
    "manque": {
     "cartes": [
-     "Aucune carte de Fusion World.",
-     "Pas de cartes anglaises de Masters."
+     "Pas de cartes anglaises."
     ],
     "scelles": [
-     "Pas de scellés japonais de Fusion World.",
-     "Presque aucun vrai prix français."
+     "Presque aucun vrai prix français.",
+     "Un scellé anglais sur deux n'a pas de prix."
     ]
-   }
+   },
+   "mode": "auto"
   },
   {
    "id": "wow",
@@ -1893,7 +1929,7 @@
        {
         "id": "tcgplayer",
         "etat": "partiel",
-        "apport": "Image des cartes absentes du wiki"
+        "apport": "Les images que le wiki n'a pas"
        }
       ]
      },
@@ -2029,6 +2065,3089 @@
     "scelles": [
      "Pas de scellés japonais.",
      "Peu de prix : le jeu n'est plus édité."
+    ]
+   },
+   "mode": "auto"
+  },
+  {
+   "id": "grandarchive",
+   "nom": "Grand Archive TCG",
+   "couleur": "#6FCBA6",
+   "embleme": "/assets/vitrine/emb-grandarchive.svg",
+   "mode": "auto",
+   "note": "Toutes ses cartes, sans image",
+   "cartes": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 6066,
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Noms, numéros et extensions"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "couvert",
+      "texte": "5 635 versions de cartes ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Cote américaine, convertie en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "couvert",
+      "nombre": 6066,
+      "texte": "La même liste que pour les cartes anglaises.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Noms, numéros et extensions"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "texte": "Le prix est celui de la carte anglaise, et l'appli l'écrit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Prix de la carte anglaise, converti en euros"
+       }
+      ]
+     }
+    }
+   },
+   "scelles": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "texte": "Tu cherches ton produit par son nom.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "101 produits ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "saisie",
+      "texte": "Tu écris ce que ton produit vaut.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton prix, écrit par toi"
+       }
+      ]
+     }
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas d'image officielle."
+    ],
+    "scelles": [
+     "Pas de photo des produits.",
+     "Certaines langues sont à écrire à la main."
+    ]
+   }
+  },
+  {
+   "id": "riftbound",
+   "nom": "Riftbound",
+   "couleur": "#BFA2EC",
+   "embleme": "/assets/vitrine/emb-riftbound.svg",
+   "mode": "saisie",
+   "cartes": {
+    "fr": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "saisie",
+      "texte": "Tu écris ce que ta carte vaut.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton prix, écrit par toi"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "saisie",
+      "texte": "Tu écris ce que ta carte vaut.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton prix, écrit par toi"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    }
+   },
+   "scelles": {
+    "fr": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "Un prix demandé sur eBay France, quand il y a assez d'annonces.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Le prix du milieu, dès trois annonces en français"
+       },
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "rang": 2,
+        "apport": "Sinon ton prix, écrit par toi"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "saisie",
+      "texte": "Tu écris ce que ton produit vaut.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton prix, écrit par toi"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de liste de cartes à parcourir.",
+     "Pas d'échange, d'alerte ni de wishlist.",
+     "Pas de prix automatique pour les cartes.",
+     "Pas d'image officielle."
+    ],
+    "scelles": [
+     "Pas de photo des produits.",
+     "Certaines langues sont à écrire à la main."
+    ]
+   }
+  },
+  {
+   "id": "digimon",
+   "nom": "Digimon Card Game",
+   "couleur": "#7DB9EE",
+   "embleme": "/assets/vitrine/emb-digimon.svg",
+   "mode": "saisie",
+   "cartes": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "couvert",
+      "texte": "Trouvé avec le numéro imprimé sur la carte. 9 449 versions de cartes ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Cote américaine, convertie en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "texte": "Le prix est celui de la carte anglaise, et l'appli l'écrit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Prix de la carte anglaise, converti en euros"
+       }
+      ]
+     }
+    }
+   },
+   "scelles": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "texte": "Tu cherches ton produit par son nom.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "229 produits ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "saisie",
+      "texte": "Tu écris ce que ton produit vaut.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton prix, écrit par toi"
+       }
+      ]
+     }
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de liste de cartes à parcourir.",
+     "Pas d'échange, d'alerte ni de wishlist.",
+     "Pas d'image officielle."
+    ],
+    "scelles": [
+     "Pas de photo des produits.",
+     "Certaines langues sont à écrire à la main."
+    ]
+   }
+  },
+  {
+   "id": "fusionworld",
+   "nom": "Dragon Ball Fusion World",
+   "couleur": "#F0935C",
+   "embleme": "/assets/vitrine/emb-fusionworld.svg",
+   "mode": "saisie",
+   "cartes": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "couvert",
+      "texte": "Trouvé avec le numéro imprimé sur la carte. 4 355 versions de cartes ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Cote américaine, convertie en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "texte": "Le prix est celui de la carte anglaise, et l'appli l'écrit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Prix de la carte anglaise, converti en euros"
+       }
+      ]
+     }
+    }
+   },
+   "scelles": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "texte": "Tu cherches ton produit par son nom.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "139 produits ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "Un prix demandé sur eBay France, quand il y a assez d'annonces.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Le prix du milieu, dès trois annonces en japonais"
+       },
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "rang": 2,
+        "apport": "Sinon ton prix, écrit par toi"
+       }
+      ]
+     }
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de liste de cartes à parcourir.",
+     "Pas d'échange, d'alerte ni de wishlist.",
+     "Pas d'image officielle."
+    ],
+    "scelles": [
+     "Pas de photo des produits.",
+     "Certaines langues sont à écrire à la main."
+    ]
+   }
+  },
+  {
+   "id": "gundam",
+   "nom": "Gundam Card Game",
+   "couleur": "#A9BAD2",
+   "embleme": "/assets/vitrine/emb-gundam.svg",
+   "mode": "saisie",
+   "cartes": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "couvert",
+      "texte": "Trouvé avec le numéro imprimé sur la carte. 2 182 versions de cartes ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Cote américaine, convertie en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "texte": "Le prix est celui de la carte anglaise, et l'appli l'écrit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Prix de la carte anglaise, converti en euros"
+       }
+      ]
+     }
+    }
+   },
+   "scelles": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "texte": "Tu cherches ton produit par son nom.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "99 produits ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "Un prix demandé sur eBay France, quand il y a assez d'annonces.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Le prix du milieu, dès trois annonces en japonais"
+       },
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "rang": 2,
+        "apport": "Sinon ton prix, écrit par toi"
+       }
+      ]
+     }
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de liste de cartes à parcourir.",
+     "Pas d'échange, d'alerte ni de wishlist.",
+     "Pas d'image officielle."
+    ],
+    "scelles": [
+     "Pas de photo des produits.",
+     "Certaines langues sont à écrire à la main."
+    ]
+   }
+  },
+  {
+   "id": "finalfantasy",
+   "nom": "Final Fantasy TCG",
+   "couleur": "#A3AFE8",
+   "embleme": "/assets/vitrine/emb-finalfantasy.svg",
+   "mode": "saisie",
+   "cartes": {
+    "fr": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "texte": "Le prix est celui de la carte anglaise, et l'appli l'écrit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Prix de la carte anglaise, converti en euros"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "couvert",
+      "texte": "Trouvé avec le numéro imprimé sur la carte. 5 646 versions de cartes ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Cote américaine, convertie en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "texte": "Le prix est celui de la carte anglaise, et l'appli l'écrit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Prix de la carte anglaise, converti en euros"
+       }
+      ]
+     }
+    }
+   },
+   "scelles": {
+    "fr": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "Un prix demandé sur eBay France, quand il y a assez d'annonces.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Le prix du milieu, dès trois annonces en français"
+       },
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "rang": 2,
+        "apport": "Sinon ton prix, écrit par toi"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "texte": "Tu cherches ton produit par son nom.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "126 produits ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "Un prix demandé sur eBay France, quand il y a assez d'annonces.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Le prix du milieu, dès trois annonces en japonais"
+       },
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "rang": 2,
+        "apport": "Sinon ton prix, écrit par toi"
+       }
+      ]
+     }
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de liste de cartes à parcourir.",
+     "Pas d'échange, d'alerte ni de wishlist.",
+     "Pas d'image officielle."
+    ],
+    "scelles": [
+     "Pas de photo des produits.",
+     "Certaines langues sont à écrire à la main."
+    ]
+   }
+  },
+  {
+   "id": "fleshandblood",
+   "nom": "Flesh and Blood",
+   "couleur": "#E88A98",
+   "embleme": "/assets/vitrine/emb-fleshandblood.svg",
+   "mode": "saisie",
+   "cartes": {
+    "fr": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "texte": "Le prix est celui de la carte anglaise, et l'appli l'écrit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Prix de la carte anglaise, converti en euros"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "Trouvé avec le numéro imprimé sur la carte. 8 953 versions de cartes ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Cote américaine, convertie en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "texte": "Le prix est celui de la carte anglaise, et l'appli l'écrit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Prix de la carte anglaise, converti en euros"
+       }
+      ]
+     }
+    }
+   },
+   "scelles": {
+    "fr": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "saisie",
+      "texte": "Tu écris ce que ton produit vaut.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton prix, écrit par toi"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "texte": "Tu cherches ton produit par son nom.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "202 produits ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "saisie",
+      "texte": "Tu écris ce que ton produit vaut.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton prix, écrit par toi"
+       }
+      ]
+     }
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de liste de cartes à parcourir.",
+     "Pas d'échange, d'alerte ni de wishlist.",
+     "Pas d'image officielle."
+    ],
+    "scelles": [
+     "Pas de photo des produits.",
+     "Certaines langues sont à écrire à la main."
+    ]
+   }
+  },
+  {
+   "id": "altered",
+   "nom": "Altered",
+   "couleur": "#D9A56B",
+   "embleme": "/assets/vitrine/emb-altered.svg",
+   "mode": "saisie",
+   "cartes": {
+    "fr": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "saisie",
+      "texte": "Tu écris ce que ta carte vaut.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton prix, écrit par toi"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "saisie",
+      "texte": "Tu écris ce que ta carte vaut.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton prix, écrit par toi"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    }
+   },
+   "scelles": {
+    "fr": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "Un prix demandé sur eBay France, quand il y a assez d'annonces.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Le prix du milieu, dès trois annonces en français"
+       },
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "rang": 2,
+        "apport": "Sinon ton prix, écrit par toi"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "saisie",
+      "texte": "Tu écris ce que ton produit vaut.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton prix, écrit par toi"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de liste de cartes à parcourir.",
+     "Pas d'échange, d'alerte ni de wishlist.",
+     "Pas de prix automatique pour les cartes.",
+     "Pas d'image officielle."
+    ],
+    "scelles": [
+     "Pas de photo des produits.",
+     "Certaines langues sont à écrire à la main."
+    ]
+   }
+  },
+  {
+   "id": "narutomythos",
+   "nom": "Naruto Mythos",
+   "couleur": "#F2A15A",
+   "embleme": "/assets/vitrine/emb-narutomythos.svg",
+   "mode": "saisie",
+   "cartes": {
+    "fr": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "saisie",
+      "texte": "Tu écris ce que ta carte vaut.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton prix, écrit par toi"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "saisie",
+      "texte": "Tu écris ce que ta carte vaut.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton prix, écrit par toi"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    }
+   },
+   "scelles": {
+    "fr": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "Un prix demandé sur eBay France, quand il y a assez d'annonces.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Le prix du milieu, dès trois annonces en français"
+       },
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "rang": 2,
+        "apport": "Sinon ton prix, écrit par toi"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "saisie",
+      "texte": "Tu écris ce que ton produit vaut.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton prix, écrit par toi"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de liste de cartes à parcourir.",
+     "Pas d'échange, d'alerte ni de wishlist.",
+     "Pas de prix automatique pour les cartes.",
+     "Pas d'image officielle."
+    ],
+    "scelles": [
+     "Pas de photo des produits.",
+     "Certaines langues sont à écrire à la main."
+    ]
+   }
+  },
+  {
+   "id": "cyberpunk",
+   "nom": "Cyberpunk TCG",
+   "couleur": "#E3CB4E",
+   "embleme": "/assets/vitrine/emb-cyberpunk.svg",
+   "mode": "saisie",
+   "cartes": {
+    "fr": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "texte": "Le prix est celui de la carte anglaise, et l'appli l'écrit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Prix de la carte anglaise, converti en euros"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "Trouvé avec le numéro imprimé sur la carte. 510 versions de cartes ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Cote américaine, convertie en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    }
+   },
+   "scelles": {
+    "fr": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "saisie",
+      "texte": "Tu écris ce que ton produit vaut.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton prix, écrit par toi"
+       }
+      ]
+     }
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "texte": "Tu cherches ton produit par son nom.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "17 produits ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de liste de cartes à parcourir.",
+     "Pas d'échange, d'alerte ni de wishlist.",
+     "Pas d'image officielle."
+    ],
+    "scelles": [
+     "Pas de photo des produits.",
+     "Certaines langues sont à écrire à la main."
+    ]
+   }
+  },
+  {
+   "id": "palworld",
+   "nom": "Palworld Card Game",
+   "couleur": "#72CBD6",
+   "embleme": "/assets/vitrine/emb-palworld.svg",
+   "mode": "saisie",
+   "cartes": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "Trouvé avec le numéro imprimé sur la carte. 576 versions de cartes ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Cote américaine, convertie en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "texte": "Le prix est celui de la carte anglaise, et l'appli l'écrit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Prix de la carte anglaise, converti en euros"
+       }
+      ]
+     }
+    }
+   },
+   "scelles": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "texte": "Tu cherches ton produit par son nom.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "21 produits ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "Un prix demandé sur eBay France, quand il y a assez d'annonces.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Le prix du milieu, dès trois annonces en japonais"
+       },
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "rang": 2,
+        "apport": "Sinon ton prix, écrit par toi"
+       }
+      ]
+     }
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de liste de cartes à parcourir.",
+     "Pas d'échange, d'alerte ni de wishlist.",
+     "Pas d'image officielle."
+    ],
+    "scelles": [
+     "Pas de photo des produits.",
+     "Certaines langues sont à écrire à la main."
+    ]
+   }
+  },
+  {
+   "id": "unionarena",
+   "nom": "Union Arena",
+   "couleur": "#E791B8",
+   "embleme": "/assets/vitrine/emb-unionarena.svg",
+   "mode": "saisie",
+   "cartes": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "couvert",
+      "texte": "Trouvé avec le numéro imprimé sur la carte. 7 333 versions de cartes ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Cote américaine, convertie en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "texte": "Le prix est celui de la carte anglaise, et l'appli l'écrit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Prix de la carte anglaise, converti en euros"
+       }
+      ]
+     }
+    }
+   },
+   "scelles": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "texte": "Tu cherches ton produit par son nom.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "218 produits ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "Un prix demandé sur eBay France, quand il y a assez d'annonces.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Le prix du milieu, dès trois annonces en japonais"
+       },
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "rang": 2,
+        "apport": "Sinon ton prix, écrit par toi"
+       }
+      ]
+     }
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de liste de cartes à parcourir.",
+     "Pas d'échange, d'alerte ni de wishlist.",
+     "Pas d'image officielle."
+    ],
+    "scelles": [
+     "Pas de photo des produits.",
+     "Certaines langues sont à écrire à la main."
+    ]
+   }
+  },
+  {
+   "id": "weissschwarz",
+   "nom": "Weiss Schwarz",
+   "couleur": "#B9B9C8",
+   "embleme": "/assets/vitrine/emb-weissschwarz.svg",
+   "mode": "saisie",
+   "cartes": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "Trouvé avec le numéro imprimé sur la carte. 21 512 versions de cartes ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Cote américaine, convertie en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "texte": "Le prix est celui de la carte anglaise, et l'appli l'écrit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Prix de la carte anglaise, converti en euros"
+       }
+      ]
+     }
+    }
+   },
+   "scelles": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "texte": "Tu cherches ton produit par son nom.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "380 produits ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "Un prix demandé sur eBay France, quand il y a assez d'annonces.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "ebay",
+        "etat": "partiel",
+        "rang": 1,
+        "apport": "Le prix du milieu, dès trois annonces en japonais"
+       },
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "rang": 2,
+        "apport": "Sinon ton prix, écrit par toi"
+       }
+      ]
+     }
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de liste de cartes à parcourir.",
+     "Pas d'échange, d'alerte ni de wishlist.",
+     "Pas d'image officielle."
+    ],
+    "scelles": [
+     "Pas de photo des produits.",
+     "Certaines langues sont à écrire à la main."
+    ]
+   }
+  },
+  {
+   "id": "vanguard",
+   "nom": "Cardfight!! Vanguard",
+   "couleur": "#8FAEF0",
+   "embleme": "/assets/vitrine/emb-vanguard.svg",
+   "mode": "saisie",
+   "cartes": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "Trouvé avec le numéro imprimé sur la carte. 22 369 versions de cartes ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Cote américaine, convertie en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "texte": "Le prix est celui de la carte anglaise, et l'appli l'écrit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Prix de la carte anglaise, converti en euros"
+       }
+      ]
+     }
+    }
+   },
+   "scelles": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "texte": "Tu cherches ton produit par son nom.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "189 produits ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "saisie",
+      "texte": "Tu écris ce que ton produit vaut.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton prix, écrit par toi"
+       }
+      ]
+     }
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de liste de cartes à parcourir.",
+     "Pas d'échange, d'alerte ni de wishlist.",
+     "Pas d'image officielle."
+    ],
+    "scelles": [
+     "Pas de photo des produits.",
+     "Certaines langues sont à écrire à la main."
+    ]
+   }
+  },
+  {
+   "id": "hololive",
+   "nom": "hololive OCG",
+   "couleur": "#6BC9E0",
+   "embleme": "/assets/vitrine/emb-hololive.svg",
+   "mode": "saisie",
+   "cartes": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "couvert",
+      "texte": "Trouvé avec le numéro imprimé sur la carte. 2 207 versions de cartes ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Cote américaine, convertie en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "repere",
+      "texte": "Le prix est celui de la carte anglaise, et l'appli l'écrit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "repere",
+        "apport": "Prix de la carte anglaise, converti en euros"
+       }
+      ]
+     }
+    }
+   },
+   "scelles": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "texte": "Tu cherches ton produit par son nom.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "42 produits ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu choisis l'extension et le type de produit.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton produit, écrit par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "saisie",
+      "texte": "Tu écris ce que ton produit vaut.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ton prix, écrit par toi"
+       }
+      ]
+     }
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de liste de cartes à parcourir.",
+     "Pas d'échange, d'alerte ni de wishlist.",
+     "Pas d'image officielle."
+    ],
+    "scelles": [
+     "Pas de photo des produits.",
+     "Certaines langues sont à écrire à la main."
+    ]
+   }
+  },
+  {
+   "id": "sorcery",
+   "nom": "Sorcery: Contested Realm",
+   "couleur": "#C2C07C",
+   "embleme": "/assets/vitrine/emb-sorcery.svg",
+   "mode": "saisie",
+   "cartes": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "saisie",
+      "texte": "Tu écris ta carte. L'appli propose les extensions pendant que tu tapes.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta carte, écrite par toi"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "Trouvé avec le nom exact de la carte. 3 057 versions de cartes ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Cote américaine, convertie en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    }
+   },
+   "scelles": {
+    "fr": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    },
+    "en": {
+     "liste": {
+      "etat": "couvert",
+      "texte": "Tu cherches ton produit par son nom.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "couvert",
+        "apport": "Boosters, displays, decks et coffrets"
+       }
+      ]
+     },
+     "images": {
+      "etat": "saisie",
+      "texte": "Aucune image officielle : ta photo, sinon l'emblème du jeu.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "membre",
+        "etat": "saisie",
+        "apport": "Ta photo, si tu en prends une"
+       }
+      ]
+     },
+     "prix": {
+      "etat": "partiel",
+      "texte": "18 produits ont un prix.",
+      "releve": "2026-12-25",
+      "sources": [
+       {
+        "id": "tcgplayer",
+        "etat": "partiel",
+        "apport": "Prix du marché américain, converti en euros"
+       }
+      ]
+     }
+    },
+    "ja": {
+     "etat": "absent",
+     "mot": "N'existe pas",
+     "texte": "Le jeu n'est pas imprimé dans cette langue."
+    }
+   },
+   "manque": {
+    "cartes": [
+     "Pas de liste de cartes à parcourir.",
+     "Pas d'échange, d'alerte ni de wishlist.",
+     "Pas d'image officielle."
+    ],
+    "scelles": [
+     "Pas de photo des produits."
     ]
    }
   }

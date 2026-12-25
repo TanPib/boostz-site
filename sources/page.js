@@ -4,10 +4,10 @@ const $ = (s, r = document) => r.querySelector(s);
 const page = $('#page');
 const large = matchMedia('(min-width:1000px)');
 const petit = matchMedia('(max-width:699px)');
-const ORDRE = { couvert: 3, partiel: 2, repere: 1, absent: 0 };
+const ORDRE = { couvert: 4, partiel: 3, repere: 2, saisie: 1, absent: 0 };
 let D, jeuDe, srcDe, typeDe, langDe, affDe, etatDe, ROUTES;
-// g, t, l : le choix partagé par les deux vues. s, src, envers : propres au schéma.
-const E = { vue: 'simple', g: null, t: null, l: null, s: null, src: null, envers: false, avant: null, ouvert: null, cel: null, aide: false, f: null, survol: null, hors: new Set(), essaiCle: '', bloc: null };
+// m : jeux automatiques ou à saisir. g, t, l : le choix partagé par les deux vues. s, src, envers : propres au schéma.
+const E = { vue: 'simple', g: null, t: null, l: null, s: null, src: null, envers: false, avant: null, ouvert: null, cel: null, aide: false, f: null, survol: null, hors: new Set(), essaiCle: '', bloc: null, m: 'auto' };
 
 /* ---------- petits outils ---------- */
 const h = (tag, attrs = {}, ...enf) => {
@@ -29,20 +29,24 @@ const sv = (tag, attrs = {}, ...enf) => {
   e.append(...enf);
   return e;
 };
-const COUL = { couvert: '#5FD3A3', partiel: '#F0C066', repere: '#E4DCF5', absent: '#8D86A3', neutre: '#7C6BB0' };
+const COUL = { couvert: '#5FD3A3', partiel: '#F0C066', repere: '#E4DCF5', saisie: '#6FD3E8', absent: '#8D86A3', neutre: '#7C6BB0' };
+// les deux signes de l'appli : l'éclair arrive tout seul, le crayon s'écrit
+const SIGNE = { auto: 'M13 2 4 14h6l-1 8 9-12h-6l1-8z', saisie: 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z' };
+const signe = (m) => sv('svg', { viewBox: '0 0 24 24', class: `ico signe s-${m}`, 'aria-hidden': 'true' }, sv('path', { d: SIGNE[m], fill: 'currentColor' }));
 // une forme par état : jamais la couleur seule
 const ico = (etat) => {
   const c = COUL[etat], s = sv('svg', { viewBox: '0 0 16 16', class: 'ico', 'aria-hidden': 'true' });
   if (etat === 'couvert') s.append(sv('circle', { cx: 8, cy: 8, r: 7.2, fill: c }), sv('path', { d: 'M4.7 8.3l2.3 2.3 4.4-4.9', fill: 'none', stroke: '#120D1F', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
   if (etat === 'partiel') s.append(sv('circle', { cx: 8, cy: 8, r: 6.3, fill: 'none', stroke: c, 'stroke-width': 1.8 }), sv('path', { d: 'M8 1.7a6.3 6.3 0 0 1 0 12.6z', fill: c }));
   if (etat === 'repere') s.append(sv('path', { d: 'M2 5.5h11M10 2.5l3 3-3 3M14 10.5H3M6 7.5l-3 3 3 3', fill: 'none', stroke: c, 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+  if (etat === 'saisie') s.append(sv('path', { d: SIGNE.saisie, fill: c, transform: 'translate(-.4 -.4) scale(.7)' }));
   if (etat === 'absent') s.append(sv('circle', { cx: 8, cy: 8, r: 6.4, fill: 'none', stroke: c, 'stroke-width': 1.5 }), sv('path', { d: 'M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8', stroke: c, 'stroke-width': 1.7, 'stroke-linecap': 'round' }));
   return s;
 };
 const tracer = (g, d, etat, ep, fond) => {
   const c = COUL[etat];
   if (etat === 'repere') g.append(sv('path', { d, stroke: c, 'stroke-width': ep + 2.4 }), sv('path', { d, stroke: fond || '#120D1F', 'stroke-width': ep - .4 }));
-  else g.append(sv('path', { d, stroke: c, 'stroke-width': etat === 'absent' ? 2 : ep, ...(etat === 'partiel' ? { 'stroke-dasharray': '9 7' } : etat === 'absent' ? { 'stroke-dasharray': '.1 6' } : {}) }));
+  else g.append(sv('path', { d, stroke: c, 'stroke-width': etat === 'absent' ? 2 : ep, ...(etat === 'partiel' ? { 'stroke-dasharray': '9 7' } : etat === 'saisie' ? { 'stroke-dasharray': '11 5 .1 5' } : etat === 'absent' ? { 'stroke-dasharray': '.1 6' } : {}) }));
 };
 const trait = (etat) => {
   const s = sv('svg', { viewBox: '0 0 38 8', class: 'trait', 'aria-hidden': 'true' }), g = sv('g', { class: 'fil' });
@@ -61,9 +65,22 @@ const rangTxt = (r) => (r === 1 ? '1er' : `${r}e`);
 const total = (m) => (m.part == null && m.partRepere == null ? null : (m.part || 0) + (m.partRepere || 0));
 const valeur = (m) => (total(m) == null ? mot(m) : `${total(m)} %`);
 // deux sources de même rang se lisent « eBay ou CardTrader », les suivantes « puis »
-const enOrdre = (l) => l.map((x, i) => (i ? (!x.rang ? ' et ' : x.rang === l[i - 1].rang ? ' ou ' : ', puis ') : '') + court(srcDe[x.id])).join('');
+const nomSrc = (id) => (id === 'membre' ? 'toi' : court(srcDe[id]));
+const parToi = (m) => m.sources.every((s) => s.id === 'membre');
+const enOrdre = (l) => l.map((x, i) => (i ? (!x.rang ? ' et ' : x.rang === l[i - 1].rang ? ' ou ' : ', puis ') : '') + nomSrc(x.id)).join('');
 const lienExt = (s, txt) => h('a', { class: 'lien-src ui', href: s.lien, target: '_blank', rel: 'noopener' }, txt || court(s));
 const dateDe = (c) => [...new Set(['liste', 'images', 'prix'].map((a) => c[a]?.releve).filter(Boolean))].sort().map(jour).join(' et ');
+
+/* ---------- automatique ou à saisir ---------- */
+const duMode = () => D.jeux.filter((j) => j.mode === E.m);
+const choisirMode = (m) => {
+  if (m === E.m) return;
+  if (!E.envers) Object.assign(E, { g: null, ouvert: null, cel: null, src: null });
+  Object.assign(E, { m, f: null, survol: null, bloc: null }); rendre();
+};
+const modes = () => h('div', { class: 'modes ui', role: 'group', 'aria-label': 'Façon d\'ajouter tes cartes' }, D.modes.map((m) => h('button', { type: 'button', 'data-k': `mo-${m.id}`, 'aria-pressed': String(E.m === m.id), on: () => choisirMode(m.id) }, signe(m.id), m.nom, h('span', { class: 'n' }, String(D.jeux.filter((j) => j.mode === m.id).length)))));
+const modeTexte = () => h('p', { class: 'mode-t' }, D.modes.find((m) => m.id === E.m).texte);
+const parMode = (liste, f, tri) => (tri ? [...D.modes].sort((a, b) => (b.id === E.m) - (a.id === E.m)) : D.modes).map((m) => { const l = liste.filter((j) => j.mode === m.id); return l.length > 0 && f(m, l); });
 
 /* ---------- choix ---------- */
 const revenir = () => { if (E.envers) { Object.assign(E, { envers: false, src: null }, E.avant || {}); E.avant = null; } };
@@ -71,6 +88,7 @@ const choisirVue = (v) => { E.f = null; E.bloc = null; E.survol = null; revenir(
 const choisirSource = (id) => {
   if (E.envers && E.src === id) { revenir(); return rendre(); }
   if (!E.envers) E.avant = { t: E.t, l: E.l, s: E.s };
+  if (!ROUTES.some((r) => r.src === id && jeuDe[r.j].mode === E.m)) E.m = E.m === 'auto' ? 'saisie' : 'auto';
   Object.assign(E, { envers: true, src: id, t: null, l: null, s: null }); rendre(); montrerSource();
 };
 // au téléphone, la fiche de la source s'ouvre plus bas : on y descend
@@ -100,7 +118,7 @@ const BLOCS = [
   { cle: 's', nom: 'Ce que tu cherches', titre: 'Que cherches-tu ?', vide: 'des prix ou des images', items: () => ['prix', 'images', 'liste'].map((a) => affDe[a]), dit: (x) => x.phrase }
 ];
 // au téléphone, partir d'une source se fait aussi par une phrase
-const BLOC_SRC = { cle: 'src', nom: 'Source', titre: 'Quelle source ?', vide: 'une source', items: () => D.sources.filter((s) => !s.horsSchema), dit: (x) => court(x) };
+const BLOC_SRC = { cle: 'src', nom: 'Source', titre: 'Quelle source ?', vide: 'une source', items: () => D.sources.filter((s) => !s.horsSchema && !s.horsListe), dit: (x) => court(x) };
 const valeurBloc = (b) => (b === BLOC_SRC ? E.src : E.envers ? null : E[b.cle]);
 const caseAbsente = () => !E.envers && E.g && E.t && E.l && jeuDe[E.g][E.t][E.l].etat === 'absent';
 const blocSuivant = () => (caseAbsente() ? null : BLOCS.find((b) => !valeurBloc(b)) || null);
@@ -113,7 +131,7 @@ const etatOption = (cle, id) => {
   return ms.reduce((a, b) => (ORDRE[b.etat] > ORDRE[a.etat] ? b : a));
 };
 const majLeg = () => { const k = document.activeElement?.dataset?.k; page.querySelector('.leg').replaceChildren(legende()); if (k && document.activeElement?.dataset?.k !== k) page.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true }); };
-const apercu = (cle, id) => { if (!G) return; const v = cle === 'g' ? (jeuVu() ? null : { gs: id }) : { [cle]: id }; E.survol = id ? v : null; allumer(); };
+const apercu = (cle, id) => { if (!G) return; const v = cle === 'g' ? (jeuVu() || (id && jeuDe[id].mode !== E.m) ? null : { gs: id }) : { [cle]: id }; E.survol = id ? v : null; allumer(); };
 let feuilleLa = false; // la feuille ne glisse qu'à l'ouverture, pas d'une question à l'autre
 const ouvrirBloc = (cle) => {
   E.bloc = cle; majLeg(); feuilleLa = !!cle;
@@ -139,14 +157,15 @@ const clavierChoix = (ev) => {
   const va = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: l.length - 1 }[ev.key];
   if (va != null) { ev.preventDefault(); l[(va + l.length) % l.length].focus({ preventScroll: true }); } else if (ev.key === 'Escape') { ev.preventDefault(); fermerBloc(true); }
 };
+const groupes = (b, opts) => (b.cle !== 'g' ? opts : parMode(D.jeux, (m, l) => h('div', { class: 'grp', role: 'group', 'aria-label': m.nom }, h('span', { class: 'grp-t ui', 'aria-hidden': 'true' }, signe(m.id), m.nom), l.map((j) => opts[D.jeux.indexOf(j)]))));
 const bloc = (b) => {
   const id = valeurBloc(b), x = id && b.items().find((o) => o.id === id), ouvert = E.bloc === b.cle, tour = !id && blocSuivant() === b;
   const z = h('span', { class: 'bloc-z' }, h('button', { type: 'button', class: `bloc b-${b.cle}${x ? ' plein' : ''}${tour ? ' tour' : ''}`, style: b.cle === 'g' && x ? `--jeu:${x.couleur}` : null, 'data-k': `bl-${b.cle}`, 'aria-haspopup': 'listbox', 'aria-expanded': String(ouvert), 'aria-label': `${b.nom} : ${x ? b.dit(x) : 'à choisir'}`, on: () => (ouvert ? fermerBloc(true) : ouvrirBloc(b.cle)) }, x && b.signe?.(x), x ? b.dit(x) : b.vide, chev()));
   if (ouvert) {
-    const liste = h('div', { class: `choix ch-${b.cle}`, role: 'listbox', 'aria-label': b.nom }, b.items().map((o) => {
+    const liste = h('div', { class: `choix ch-${b.cle}`, role: 'listbox', 'aria-label': b.nom }, groupes(b, b.items().map((o) => {
       const m = etatOption(b.cle, o.id), n = h('button', { type: 'button', role: 'option', class: `ui${m?.etat === 'absent' ? ' sans' : ''}`, 'data-k': `op-${b.cle}-${o.id}`, 'aria-selected': String(o.id === id), on: () => remplir(b.cle, o.id) }, b.signe?.(o), h('span', {}, b === BLOC_SRC ? court(o) : o.nom), m && h('span', { class: `v c-${m.etat}` }, ico(m.etat), b.cle === 's' && o.id !== 'liste' ? valeur(m) : mot(m)));
       n.addEventListener('pointerenter', () => apercu(b.cle, o.id)); n.addEventListener('focus', () => apercu(b.cle, o.id)); return n;
-    }));
+    })));
     liste.addEventListener('keydown', clavierChoix); liste.addEventListener('pointerleave', () => apercu(b.cle, null)); 
     if (large.matches) z.append(liste);
     else {
@@ -176,6 +195,7 @@ const legende = () => {
   const actif = E.vue === 'schema' && large.matches;
   const z = h('div', {},
     E.vue === 'schema' && phrase(),
+    E.vue === 'schema' && (large.matches || (!E.g && !E.envers)) && modes(),
     h('div', { class: 'legende ui', role: 'group', 'aria-label': actif ? 'Légende, clique pour filtrer' : 'Légende' },
       D.etats.map((e) => (actif ? h('button', { type: 'button', class: 'e', 'data-k': `et-${e.id}`, 'aria-pressed': String(E.f === e.id), on: () => { E.f = E.f === e.id ? null : e.id; rendre(); } }, trait(e.id), ico(e.id), e.nom) : h('span', { class: 'e' }, ico(e.id), e.nom))),
       h('button', { type: 'button', class: 'info', 'data-k': 'info', 'aria-expanded': String(E.aide), 'aria-label': 'Comprendre la légende', on: () => { E.aide = !E.aide; rendre(); } }, h('b', { 'aria-hidden': 'true' }, 'i')),
@@ -205,21 +225,21 @@ const caseVue = (j, types, langues) => {
   return { t: types[0].id, l: langues[0].id };
 };
 let yListe = 0;
-const ouvrirJeu = (j, cel) => { if (!E.g) yListe = scrollY; Object.assign(E, { g: j.id, ouvert: j.id, cel }); const haut = page.querySelector('.table')?.getBoundingClientRect().top < 0; rendre(); if (haut) page.querySelector('.retour-l').scrollIntoView({ block: 'start' }); };
+const ouvrirJeu = (j, cel) => { if (!E.g) yListe = scrollY; Object.assign(E, { g: j.id, ouvert: j.id, cel }); const haut = page.querySelector('.table')?.getBoundingClientRect().top < 0; rendre(); if (haut || !petit.matches) (page.querySelector('.retour-l') || page.querySelector('.mode-l')).scrollIntoView({ block: petit.matches ? 'start' : 'nearest' }); };
 const retourListe = () => { Object.assign(E, { g: null, ouvert: null, cel: null }); rendre(); scrollTo(0, yListe); };
 const mini = (j, t, l, sel, seule) => {
   const c = j[t.id][l.id], vide = c.etat === 'absent', et = vide ? c : c.liste;
   return h('button', { type: 'button', class: `cel mini${vide ? ' vide' : ''}${seule ? ' seule' : ''}`, 'data-k': `c-${j.id}-${t.id}-${l.id}`, 'aria-pressed': E.g ? String(sel) : null, on: () => (E.g ? (E.cel = { t: t.id, l: l.id }, rendre()) : ouvrirJeu(j, { t: t.id, l: l.id })),
     'aria-label': `${j.nom}, ${t.nom.toLowerCase()}, ${l.nom.toLowerCase()} : ${mot(et).toLowerCase()}.${vide ? '' : ` Prix : ${valeur(c.prix)}.`}` },
-    h('span', { class: `et ui c-${et.etat}` }, drap(l), ico(et.etat), seule && !vide && mot(et)), h('span', { class: 'px' }, vide ? mot(c) : ['Prix ', h('b', { class: 'ui' }, total(c.prix) == null ? mot(c.prix).toLowerCase() : valeur(c.prix))]));
+    h('span', { class: `et ui c-${et.etat}` }, drap(l), ico(et.etat), seule && !vide && mot(et)), h('span', { class: 'px' }, vide ? mot(c) : ['Prix ', h('b', { class: 'ui' }, total(c.prix) != null ? valeur(c.prix) : c.prix.etat === 'repere' ? 'anglais' : mot(c.prix).toLowerCase())]));
 };
 const vueMini = (types, langues) => {
-  const j = E.g && jeuDe[E.g], nl = `--nl:${langues.length}`, vu = j && caseVue(j, types, langues);
-  const carte = (x) => h('article', { class: 'ligne', style: `--jeu:${x.couleur}` },
+  const j = petit.matches && E.g && jeuDe[E.g], nl = `--nl:${langues.length}`, vu = j && caseVue(j, types, langues);
+  const carte = (x) => h('article', { class: 'ligne mini-l', style: `--jeu:${x.couleur}` },
     h('h2', { style: 'margin:0;font:inherit;display:flex' }, h('button', { type: 'button', class: 'tete-jeu', 'data-k': `j-${x.id}`, 'aria-expanded': String(!!j), on: () => (j ? retourListe() : ouvrirJeu(x, null)) }, disque(x), h('span', {}, h('span', { class: 'n' }, x.nom), x.note && j && h('span', { class: 'note' }, x.note)), chev())),
     h('div', { class: 'corps-jeu' }, types.map((t) => h('div', { class: 'type' }, h('h3', { class: 'ui' }, t.nom), h('div', { class: 'cels', style: nl }, langues.map((l) => mini(x, t, l, !!vu && vu.t === t.id && vu.l === l.id, langues.length === 1)))))),
     j && detail(x, types, langues));
-  return [j && h('button', { type: 'button', class: 'retour-l ui', 'data-k': 'fj-tous', on: retourListe }, chev(), 'Tous les jeux'), h('div', { class: 'table' }, (j ? [j] : D.jeux).map(carte))];
+  return [j && h('button', { type: 'button', class: 'retour-l ui', 'data-k': 'fj-tous', on: retourListe }, chev(), 'Tous les jeux'), h('div', { class: 'table minis' }, (j ? [j] : duMode()).map(carte))];
 };
 const celulle = (j, t, l) => {
   const c = j[t.id][l.id], sel = E.ouvert === j.id && E.cel?.t === t.id && E.cel?.l === l.id;
@@ -228,7 +248,7 @@ const celulle = (j, t, l) => {
   const b = h('button', { type: 'button', class: `cel${vide ? ' vide' : ''}`, 'data-k': `c-${j.id}-${t.id}-${l.id}`, 'aria-expanded': String(sel), on: ouvrir,
     'aria-label': `${j.nom}, ${t.nom.toLowerCase()}, ${l.nom.toLowerCase()} : ${mot(et).toLowerCase()}.${vide ? '' : ` Images : ${valeur(c.images)}. Prix : ${valeur(c.prix)}${c.prix.etat === 'repere' ? ', surtout d\'une autre langue' : ''}.`}`,
     style: sel ? 'border-color:#D9C4FB;background:rgba(139,61,255,.16)' : null },
-    h('span', {}, h('span', { class: 'lg' }, drap(l), l.nom), h('span', { class: `et ui c-${et.etat}` }, ico(et.etat), mot(et)), !vide && h('span', { class: 'nb' }, `${fmt(c.liste.nombre)} ${t.unite}`)));
+    h('span', {}, h('span', { class: 'lg' }, drap(l), l.nom), h('span', { class: `et ui c-${et.etat}` }, ico(et.etat), mot(et)), !vide && c.liste.nombre && h('span', { class: 'nb' }, `${fmt(c.liste.nombre)} ${t.unite}`)));
   if (!vide) b.append(h('span', {}, [['Images', c.images], ['Prix', c.prix]].map(([n, m]) => h('span', { class: `mes${total(m) == null ? ' sec' : ''}` }, h('span', {}, n), h('span', { class: `v ui${total(m) == null ? ` c-${m.etat}` : ''}` }, valeur(m)), barre(m)))));
   return b;
 };
@@ -236,28 +256,27 @@ const detail = (j, types, langues) => {
   const { t, l } = caseVue(j, types, langues);
   const c = j[t][l], T = typeDe[t], La = langDe[l];
   const blocs = c.etat === 'absent' ? [h('p', { style: 'margin:0', class: 'manque' }, c.texte)]
-    : D.affichages.map((a) => { const m = c[a.id]; return [h('h5', { class: 'ui' }, a.nom, ' : ', h('span', { class: `c-${m.etat}` }, valeur(m) + (total(m) != null ? `, ${mot(m).toLowerCase()}` : ''))), petit.matches && (a.id === 'liste' ? h('p', { class: 'nombre num' }, `${fmt(m.nombre)} ${T.unite}`) : barre(m)), m.texte && h('p', { style: 'margin:0;font-size:13.5px;color:var(--corps)' }, m.texte), sourcesDe(m)]; });
+    : D.affichages.map((a) => { const m = c[a.id]; return [h('h5', { class: 'ui' }, a.nom, ' : ', h('span', { class: `c-${m.etat}` }, valeur(m) + (total(m) != null ? `, ${mot(m).toLowerCase()}` : ''))), petit.matches && (a.id === 'liste' ? m.nombre && h('p', { class: 'nombre num' }, `${fmt(m.nombre)} ${T.unite}`) : barre(m)), m.texte && h('p', { style: 'margin:0;font-size:13.5px;color:var(--corps)' }, m.texte), sourcesDe(m)]; });
   return h('div', { class: 'detail', id: `d-${j.id}` },
     h('section', {}, h('h4', { class: 'ui', style: 'display:flex;align-items:center;gap:8px' }, drap(La), `${T.nom} en ${La.nom.toLowerCase()}`), blocs, c.etat !== 'absent' && h('p', { class: 'date' }, `Relevé du ${dateDe(c)}`)),
     h('div', { style: 'display:grid;gap:14px;align-content:start' },
       h('section', {}, h('h4', { class: 'ui' }, 'Ce qui manque'), types.map((x) => [h('h5', { class: 'ui' }, x.nom), h('ul', { class: 'manque' }, j.manque[x.id].map((m) => h('li', {}, ico('absent'), h('span', {}, m))))])),
-      j.precisions && h('section', {}, h('h4', { class: 'ui' }, 'Deux jeux en un'), j.precisions.map((p) => [h('h5', { class: 'ui' }, p.nom), h('p', { style: 'margin:0;font-size:13.5px;color:var(--corps)' }, p.texte)])),
       h('button', { type: 'button', class: 'bouton ui', 'data-k': `vs-${j.id}`, on: () => { Object.assign(E, { g: j.id, t, l, s: null, src: null, envers: false, vue: 'schema' }); rendre(); $('.inter').scrollIntoView({ block: 'start' }); } }, 'Voir le chemin en schéma')));
 };
 // les barres ne se remplissent qu'à l'arrivée ou quand un filtre change
 let dernierCadre = '';
 const cadre = () => { const c = `${E.g}|${E.t}|${E.l}`, neuf = c !== dernierCadre; dernierCadre = c; return neuf; };
 const vueSimple = () => {
-  const types = D.types.filter((t) => !E.t || t.id === E.t), langues = D.langues.filter((l) => !E.l || l.id === E.l), jeux = D.jeux.filter((j) => !E.g || j.id === E.g);
+  const types = D.types.filter((t) => !E.t || t.id === E.t), langues = D.langues.filter((l) => !E.l || l.id === E.l), jeux = duMode().filter((j) => !E.g || j.id === E.g);
   const nl = `--nl:${langues.length}`;
   return h('div', { class: 'in' },
-    h('div', { class: 'filtres' },
-      !petit.matches && h('div', { class: 'jeux', role: 'group', 'aria-label': 'Jeu', style: `--nj:${D.jeux.length < 9 ? D.jeux.length + 1 : Math.ceil((D.jeux.length + 1) / 2)}` }, h('button', { type: 'button', class: 'puce nue ui', 'data-k': 'fj-tous', 'aria-pressed': String(!E.g), on: () => { E.g = null; E.ouvert = null; E.cel = null; rendre(); } }, 'Tous les jeux'), D.jeux.map(puceJeu)),
+    h('div', { class: 'filtres' }, h('div', { class: 'mode-l' }, modes(), modeTexte()),
+      !petit.matches && h('div', { class: 'jeux', role: 'group', 'aria-label': 'Jeu', style: `--nj:${duMode().length < 10 ? duMode().length + 1 : Math.ceil((duMode().length + 1) / 2)}` }, h('button', { type: 'button', class: 'puce nue ui', 'data-k': 'fj-tous', 'aria-pressed': String(!E.g), on: () => { E.g = null; E.ouvert = null; E.cel = null; rendre(); } }, 'Tous les jeux'), duMode().map(puceJeu)),
       h('div', { class: 'rangs' },
         segment('Cartes ou scellés', 't', [{ id: null, nom: 'Tout' }, ...D.types]),
         segment('Langue', 'l', [{ id: null, nom: 'Toutes' }, ...D.langues.map((l) => ({ ...l, nom: large.matches ? l.nom : l.id === 'ja' ? 'JA' : l.id.toUpperCase() }))]))),
     legende(),
-    petit.matches ? vueMini(types, langues) : h('div', { class: `table${cadre() ? ' anime' : ''}` },
+    petit.matches || (E.m === 'saisie' && !E.g) ? vueMini(types, langues) : h('div', { class: `table${cadre() ? ' anime' : ''}` },
       h('div', { class: 'ent ui', 'aria-hidden': 'true' }, h('span'), h('div', { class: 'cels', style: nl }, langues.map((l) => h('span', {}, drap(l), l.nom)))),
       jeux.map((j) => {
         const ouvert = E.ouvert === j.id;
@@ -291,14 +310,14 @@ const voletSource = (s) => {
   return [E.envers && E.g && h('button', { type: 'button', class: 'bouton ui', style: 'margin-bottom:14px;width:100%', 'data-k': 'retour', on: () => { revenir(); rendre(); } }, `Revenir à ${jeuDe[E.g].nom}`),
     h('h3', { class: 'h' }, court(s)), s.nature && h('p', { class: 'c-repere ui', style: 'font-size:12.5px;margin-top:4px;color:#C4B5FD' }, s.nature), h('p', {}, s.role),
     g && h('ul', { class: 'manque', style: 'margin-top:12px' }, [...new Map(ROUTES.filter((r) => convient(r)).map((r) => [r.t + r.s + r.apport, r])).values()].map((r) => h('li', {}, ico(r.etat), h('span', {}, h('b', { class: 'ui', style: 'color:#fff' }, `${typeDe[r.t].nom}, ${affDe[r.s].nom.toLowerCase()} : `), r.apport)))),
-    h('p', { class: 'ui', style: 'color:#fff;margin-top:16px' }, jx.length > 1 ? `Alimente ${jx.length} jeux` : 'Alimente un seul jeu'),
-    h('ul', { class: 'liste-et g', style: 'margin-top:4px' }, jx.map((j) => h('li', {}, h('button', { type: 'button', 'data-k': `vj-${j.id}`, on: () => (E.envers ? choisirJeu(j.id) : j.id === E.g ? choisirSource(s.id) : (E.g = j.id, rendre())) }, disque(j), h('span', {}, h('b', { class: 'ui' }, j.nom), h('br'), h('span', { style: 'font-size:12px;color:#A8A2B8' }, apportsAuJeu(s.id, j.id))), h('span'))))),
-    h('p', { class: 'mention' }, s.mention ? s.mention : h('a', { href: '/mentions-legales.html#sources-de-donnees-et-credits' }, 'Conditions dans les mentions légales')),
-    h('p', {}, lienExt(s, 'Voir le site'))];
+    h('p', { class: 'ui', style: 'color:#fff;margin-top:16px' }, s.id === 'membre' ? `Pour ${jx.length} jeux` : jx.length > 1 ? `Alimente ${jx.length} jeux` : 'Alimente un seul jeu'),
+    parMode(jx, (m, l) => [jx.some((j) => j.mode !== m.id) && h('p', { class: 'grp-t ui' }, signe(m.id), m.nom), h('ul', { class: 'liste-et g', style: 'margin-top:4px' }, l.map((j) => h('li', {}, h('button', { type: 'button', 'data-k': `vj-${j.id}`, on: () => (E.envers ? choisirJeu(j.id) : j.id === E.g ? choisirSource(s.id) : (E.g = j.id, rendre())) }, disque(j), h('span', {}, h('b', { class: 'ui' }, j.nom), h('br'), h('span', { style: 'font-size:12px;color:#A8A2B8' }, apportsAuJeu(s.id, j.id))), h('span')))))], true),
+    s.lien && h('p', { class: 'mention' }, s.mention ? s.mention : h('a', { href: '/mentions-legales.html#sources-de-donnees-et-credits' }, 'Conditions dans les mentions légales')),
+    s.lien && h('p', {}, lienExt(s, 'Voir le site'))];
 };
 // un état choisi dans la légende : tout ce qui est dans ce cas
 const voletEtat = () => {
-  const e = etatDe[E.f], g = jeuVu(), jx = (g ? [jeuDe[g]] : D.jeux).map((j) => {
+  const e = etatDe[E.f], g = jeuVu(), jx = (g ? [jeuDe[g]] : duMode()).map((j) => {
     const l = [];
     for (const t of D.types) if (!E.t || t.id === E.t) for (const la of D.langues) if (!E.l || la.id === E.l) {
       const c = j[t.id][la.id];
@@ -316,7 +335,7 @@ const voletCorps = () => {
   if (!g) {
     const choix = E.t || E.l || E.s;
     return [h('h3', { class: 'h' }, choix ? 'Quels jeux ?' : 'Choisis un jeu'), !choix && large.matches && h('p', {}, 'Ou pars d\'une source, à droite, pour voir tous les jeux qu\'elle alimente.'),
-      h('ul', { class: 'liste-et g' }, D.jeux.map((j) => {
+      h('ul', { class: 'liste-et g' }, duMode().map((j) => {
         const cs = D.types.filter((t) => !E.t || t.id === E.t).flatMap((t) => D.langues.filter((l) => !E.l || l.id === E.l).map((l) => { const c = j[t.id][l.id]; return c.etat === 'absent' ? c : c[E.s || 'liste']; }));
         const m = cs.reduce((a, b) => (ORDRE[b.etat] > ORDRE[a.etat] ? b : a));
         return h('li', {}, h('button', { type: 'button', 'data-k': `vj-${j.id}`, on: () => choisirJeu(j.id) }, disque(j), h('b', { class: 'ui' }, j.nom), choix ? h('span', { class: `v ui c-${m.etat}`, style: 'display:flex;gap:6px;align-items:center' }, ico(m.etat), E.t && E.l ? valeur(m) : mot(m)) : h('span')));
@@ -328,8 +347,8 @@ const voletCorps = () => {
     const { t, l, a, m } = cel[0];
     const x = essai(), autres = D.langues.filter((o) => o !== l), dans = (o) => { const y = j[t.id][o.id]; return y.etat === 'absent' ? y : a ? y[a.id] : y.liste; };
     return [h('h3', { class: 'h' }, a ? `${a.nom} des ${t.nom.toLowerCase()} en ${l.nom.toLowerCase()}` : `${t.nom} en ${l.nom.toLowerCase()}`),
-      x ? resultat(x) : a && h('div', { class: 'resultat' }, h('span', {}, `${a.nom} : ${m.sources.length > 1 ? 'les sources' : 'la source'}`), h('b', { class: 'h' }, m.sources.map((o) => court(srcDe[o.id])).join(' et '))),
-      ligneEtat(m), a && barre(m), a?.id === 'liste' && h('p', { class: 'num', style: 'font-size:18px;color:#fff' }, `${fmt(m.nombre)} ${t.unite}`), m.texte && h('p', {}, m.texte),
+      x ? resultat(x) : a && h('div', { class: `resultat${parToi(m) ? ' toi' : ''}` }, h('span', {}, `${a.nom} : ${parToi(m) ? 'ça vient de' : m.sources.length > 1 ? 'les sources' : 'la source'}`), h('b', { class: 'h' }, m.sources.map((o) => court(srcDe[o.id])).join(' et '))),
+      ligneEtat(m), a && barre(m), a?.id === 'liste' && m.nombre && h('p', { class: 'num', style: 'font-size:18px;color:#fff' }, `${fmt(m.nombre)} ${t.unite}`), m.texte && h('p', {}, m.texte),
       a && (x ? essaiListe(x) : sourcesDe(m)),
       a?.id === 'prix' && m.sources.some((o) => o.id === 'ebay' || o.id === 'cardtrader') && h('p', { class: 'mention' }, 'Une annonce est un prix demandé, pas une vente.'),
       h('div', { class: 'ailleurs' }, h('p', { class: 'ui' }, 'Dans les autres langues'), h('div', {}, autres.map((o) => { const y = dans(o); return h('button', { type: 'button', class: 'ui', 'data-k': `al-${o.id}`, on: () => { E.l = o.id; rendre(); } }, drap(o), h('span', {}, o.nom), h('span', { class: `v c-${y.etat}` }, ico(y.etat), a && a.id !== 'liste' && y.etat !== 'absent' ? valeur(y) : mot(y))); }))),
@@ -340,8 +359,7 @@ const voletCorps = () => {
   const fin = E.t && E.l, lignes = fin ? cel : [...new Map(cel.map((x) => [x.t.id + x.l.id, E.s ? x : { ...x, a: null, m: x.c ? x.c.liste : x.m }])).values()];
   return [h('h3', { class: 'h' }, fin ? `${typeDe[E.t].nom} en ${langDe[E.l].nom.toLowerCase()}` : E.s ? `${affDe[E.s].nom} ${j.nom}` : j.nom), !fin && !E.s && j.note && h('p', {}, j.note),
     D.types.filter((t) => lignes.some((x) => x.t === t)).map((t) => [!fin && h('p', { class: 'ui', style: 'font-size:12.5px;margin-top:14px' }, t.nom),
-      h('ul', { class: 'liste-et', style: fin ? null : 'margin-top:2px' }, lignes.filter((x) => x.t === t).map((x) => h('li', {}, h('button', { type: 'button', 'data-k': `vl-${x.t.id}-${x.l.id}-${x.a?.id || ''}`, on: () => { Object.assign(E, { t: x.t.id, l: x.l.id }); if (fin) E.s = x.a.id; rendre(); } }, ico(x.m.etat), h('span', { class: 'ui' }, fin ? x.a.nom : x.l.nom), h('span', { class: 'v' }, x.m.etat === 'absent' ? mot(x.m) : x.a && x.a.id !== 'liste' ? valeur(x.m) : `${fmt(x.m.nombre)} ${t.unite}`)))))]),
-    !fin && j.precisions && !E.s && j.precisions.map((p) => h('p', { style: 'font-size:13px' }, h('b', { class: 'ui', style: 'color:#fff' }, `${p.nom}. `), p.texte)),
+      h('ul', { class: 'liste-et', style: fin ? null : 'margin-top:2px' }, lignes.filter((x) => x.t === t).map((x) => h('li', {}, h('button', { type: 'button', 'data-k': `vl-${x.t.id}-${x.l.id}-${x.a?.id || ''}`, on: () => { Object.assign(E, { t: x.t.id, l: x.l.id }); if (fin) E.s = x.a.id; rendre(); } }, ico(x.m.etat), h('span', { class: 'ui' }, fin ? x.a.nom : x.l.nom), h('span', { class: 'v' }, x.m.etat === 'absent' ? mot(x.m) : x.a && x.a.id !== 'liste' ? valeur(x.m) : x.m.nombre ? `${fmt(x.m.nombre)} ${t.unite}` : mot(x.m))))))]),
     fin && cel[0].c && h('p', { class: 'date' }, `Relevé du ${dateDe(cel[0].c)}`)];
 };
 
@@ -364,7 +382,7 @@ const reduit = matchMedia('(prefers-reduced-motion:reduce)');
 const celluleChoisie = () => { const g = jeuVu(); if (!g || !E.t || !E.l || !E.s) return null; const c = jeuDe[g][E.t][E.l]; return c.etat === 'absent' ? null : c[E.s]; };
 // les sources se lisent dans l'ordre : la première qui n'est pas coupée donne le prix
 const essai = () => {
-  const m = celluleChoisie(); if (!m || !(E.s === 'prix' || m.sources.some((s) => s.rang))) return null;
+  const m = celluleChoisie(); if (!m || !(E.s === 'prix' || m.sources.some((s) => s.rang)) || parToi(m)) return null;
   const cle = `${jeuVu()}|${E.t}|${E.l}|${E.s}`;
   if (E.essaiCle !== cle) { E.essaiCle = cle; E.hors = new Set(); }
   const ordre = [...m.sources].sort((a, b) => (a.rang || 1) - (b.rang || 1)), gagne = ordre.find((s) => !E.hors.has(s.id)) || null;
@@ -375,23 +393,23 @@ const STATUT = { repond: 'Répond', rien: 'Rien trouvé', attend: 'Pas consulté
 const couper = (id) => { if (E.hors.has(id)) E.hors.delete(id); else E.hors.add(id); rendre(); jouer(); };
 const interrupteur = (id, ou) => h('button', { type: 'button', role: 'switch', class: 'bascule', 'data-k': `${ou}-${id}`, 'aria-checked': String(!E.hors.has(id)), 'aria-label': `${court(srcDe[id])} a une réponse`, on: () => couper(id) }, h('i', { 'aria-hidden': 'true' }));
 const resultat = (x) => h('div', { class: `resultat${x.gagne ? '' : ' vide'}` }, h('span', {}, x.gagne ? (E.s === 'prix' ? 'Dans cet exemple, ton prix vient de' : 'Dans cet exemple, ton image vient de') : 'Aucune source ne répond'),
-  h('b', { class: 'h' }, x.gagne ? court(srcDe[x.gagne.id]) : E.s === 'prix' ? 'Pas de cote' : 'Pas d\'image'), x.gagne?.etiquette && h('span', { class: 'etiq ui' }, `L'appli écrit « ${x.gagne.etiquette} »`));
+  h('b', { class: 'h' }, x.gagne ? nomSrc(x.gagne.id) : E.s === 'prix' ? 'Pas de cote' : 'Pas d\'image'), x.gagne?.etiquette && h('span', { class: 'etiq ui' }, `L'appli écrit « ${x.gagne.etiquette} »`));
 const essaiListe = (x) => [h('div', { class: 'essai-t ui' }, 'Et si une source ne répond pas ?', large.matches && !reduit.matches && h('button', { type: 'button', class: 'rejouer', 'data-k': 'rejouer', on: () => jouer() }, 'Rejouer')),
   h('ul', { class: 'essai' }, x.ordre.map((s) => h('li', { class: x.statut[s.id] }, h('span', { class: 'r ui' }, String(s.rang || 1)),
     h('span', {}, h('button', { type: 'button', class: 'lien-src ui', 'data-k': `ls-${s.id}`, 'aria-label': `Voir les jeux de ${court(srcDe[s.id])}`, on: () => choisirSource(s.id) }, court(srcDe[s.id])), h('span', { class: 'ap' }, s.apport), h('span', { class: 'st ui' }, STATUT[x.statut[s.id]])),
-    interrupteur(s.id, 'vb'))))];
+    s.id === 'membre' ? h('span') : interrupteur(s.id, 'vb'))))];
 
 /* ---------- vue Schéma, grand écran ---------- */
 let G = null; // le dessin en cours : noeuds, fils
 const pos = {}; // blocs déplacés à la main
 const PLEIN = () => !jeuVu() && !(E.envers && E.src);
-const cleDessin = () => `${jeuVu() || 'tous'}|${E.envers ? E.src : ''}|${jeuVu() ? '' : E.f || ''}`;
+const cleDessin = () => `${E.m}|${jeuVu() || 'tous'}|${E.envers ? E.src : ''}|${jeuVu() ? '' : E.f || ''}`;
 // ce qu'on regarde : le choix, plus ce que la souris survole
 const regard = () => { if (!E.survol) return E; const v = { ...E, ...E.survol }; return ROUTES.some((r) => convient(r, v)) ? v : E; };
 const segments = () => {
   const g = jeuVu(), m = new Map(), vers = E.envers && E.src;
   for (const r of ROUTES) {
-    if (g ? r.j !== g : r.abs && E.f !== 'absent') continue;
+    if (g ? r.j !== g : jeuDe[r.j].mode !== E.m || r.abs && E.f !== 'absent') continue;
     if (vers && r.src !== E.src) continue;
     const pose = (k, a, b, etat, d) => { const s = m.get(k) || { k, a, b, etat, d, n: +k[0], etats: new Set(), rs: [] }; if (ORDRE[etat] > ORDRE[s.etat]) s.etat = etat; s.etats.add(etat); s.rs.push(r); m.set(k, s); };
     pose(`1|${r.j}|${r.t}`, `j-${r.j}`, `t-${r.t}`, vers ? r.etat : r.eL, { g: r.j, t: r.t });
@@ -407,12 +425,12 @@ const segments = () => {
 const noeud = (k, cls, enf, f, titre) => h('div', { class: 'porte', 'data-p': k }, h('button', { type: 'button', class: `nd ui ${cls}`, 'data-k': k, 'data-n': k, 'aria-label': titre, 'aria-pressed': 'false', on: f }, enf));
 const nomme = (n) => h('span', { class: 'nm' }, n, h('small'));
 const vueGraphe = () => {
-  const g = jeuVu(), vus = new Set(ROUTES.filter((r) => !r.abs && (!g || r.j === g)).map((r) => r.src));
+  const g = jeuVu(), vus = new Set(ROUTES.filter((r) => !r.abs && (g ? r.j === g : jeuDe[r.j].mode === E.m)).map((r) => r.src));
   const srcs = D.sources.filter((s) => vus.has(s.id));
   const col = (cls, titre, ns) => h('div', { class: `col ${cls}`, role: 'group', 'aria-label': titre }, h('h3', { class: 'ui' }, titre), h('div', { class: 'noeuds' }, ns));
   const fils = sv('svg', { class: 'fils', 'aria-hidden': 'true' });
-  const el = h('div', { class: `graphe trace${E.envers && E.src ? ' envers' : ''}${g ? '' : ' entier'}`, style: g ? `--jeu:${jeuDe[g].couleur}` : null }, fils,
-    col('c-jeu', 'Jeu', D.jeux.map((j) => { const n = noeud(`j-${j.id}`, 'jeu', [disque(j), h('span', {}, j.nom)], () => choisirJeu(j.id)); n.style.setProperty('--jeu', j.couleur); return n; })),
+  const el = h('div', { class: `graphe trace${E.envers && E.src ? ' envers' : ''}${g ? '' : ' entier'}${duMode().length > 12 ? ' dense' : ''}`, style: g ? `--jeu:${jeuDe[g].couleur}` : null }, fils,
+    col('c-jeu', 'Jeu', duMode().map((j) => { const n = noeud(`j-${j.id}`, 'jeu', [disque(j), h('span', {}, j.nom)], () => choisirJeu(j.id)); n.style.setProperty('--jeu', j.couleur); return n; })),
     col('c-type', 'Type', D.types.map((t) => noeud(`t-${t.id}`, '', nomme(t.nom), () => basculer('t', t.id)))),
     col('c-lang', 'Langue', D.langues.map((l) => noeud(`l-${l.id}`, '', [drap(l), nomme(l.nom)], () => basculer('l', l.id)))),
     col('c-aff', 'Ce qu\'on affiche', D.affichages.map((a) => noeud(`s-${a.id}`, '', nomme(a.nom), () => basculer('s', a.id)))),
@@ -531,7 +549,7 @@ const choisirFil = (s) => {
 /* les petits chiffres dans les blocs suivent le choix, et le survol */
 const chiffre = (k, id, v) => {
   const g = jeuVu();
-  if (!g) { const w = { ...v, [CLE[k]]: id }, n = new Set(ROUTES.filter((r) => !r.abs && convient(r, w)).map((r) => r.j)).size; return [null, n ? `${n} jeu${n > 1 ? 'x' : ''}` : '']; }
+  if (!g) { const w = { ...v, [CLE[k]]: id }, n = new Set(ROUTES.filter((r) => !r.abs && jeuDe[r.j].mode === E.m && convient(r, w)).map((r) => r.j)).size; return [null, n ? `${n} jeu${n > 1 ? 'x' : ''}` : '']; }
   const j = jeuDe[g], c = (t, l) => { const x = j[t][l]; return x.etat === 'absent' ? x : x.liste; };
   if (k === 't') { const m = (v.l ? [v.l] : D.langues.map((x) => x.id)).map((l) => c(id, l)).reduce((a, b) => (ORDRE[b.etat] > ORDRE[a.etat] ? b : a)); return [m.etat, mot(m)]; }
   if (k === 'l') { const m = (v.t ? [v.t] : D.types.map((x) => x.id)).map((t) => c(t, id)).reduce((a, b) => (ORDRE[b.etat] > ORDRE[a.etat] ? b : a)); return [m.etat, v.t && m.nombre ? fmt(m.nombre) : mot(m)]; }
@@ -560,7 +578,7 @@ const allumer = () => {
     if (k !== 'o') return;
     const porte = n.parentElement; n.classList.toggle('repond', !!montre && sx === 'repond'); n.classList.toggle('muet', !!montre && (sx === 'rien' || sx === 'attend'));
     n.querySelector('.rang')?.remove(); if (sx) n.prepend(h('span', { class: 'rang' }, String(x.ordre.find((s) => s.id === id).rang || 1)));
-    const b = porte.querySelector('.bascule'); if (!sx) b?.remove(); else if (!b) porte.append(interrupteur(id, 'gb')); else b.setAttribute('aria-checked', String(!E.hors.has(id)));
+    const b = porte.querySelector('.bascule'); if (!sx) b?.remove(); else if (!b) { if (id !== 'membre') porte.append(interrupteur(id, 'gb')); } else b.setAttribute('aria-checked', String(!E.hors.has(id)));
   });
 };
 
@@ -623,8 +641,8 @@ const vueParcours = () => {
     if (!vide) etage('s', ms || null, E.s && affDe[E.s].nom, null, ms && E.s !== 'liste' && valeur(ms));
     if (ms && reste) {
       const x = essai(), so = x ? x.gagne : ms.sources[0];
-      if (so) { suite(so.etat, pas('src', null, x ? court(srcDe[so.id]) : enOrdre(ms.sources), { etat: so.etat }, null, () => choisirSource(so.id))); } else suite('absent', pas('src', null, 'Aucune source ne répond', { etat: 'absent' }, ' ', () => {}));
-      ch.lastChild.classList.add('fin');
+      if (so) { suite(so.etat, pas('src', null, x || parToi(ms) ? court(srcDe[so.id]) : enOrdre(ms.sources), { etat: so.etat }, null, () => choisirSource(so.id))); } else suite('absent', pas('src', null, 'Aucune source ne répond', { etat: 'absent' }, ' ', () => {}));
+      ch.lastChild.classList.add('fin'); if (parToi(ms)) ch.lastChild.classList.add('toi');
     }
     z.append(ch);
   }
@@ -633,8 +651,8 @@ const vueParcours = () => {
 };
 
 /* ---------- toutes les sources ---------- */
-const grille = () => $('#grille').replaceChildren(...D.sources.map((s) => {
-  const pts = !s.horsSchema && h('span', { class: 'pts', 'aria-hidden': 'true' }, jeuxDeSource(s.id).slice(0, 8).map(disque)), titre = h('h3', { class: 'ui' }, s.nom);
+const grille = () => $('#grille').replaceChildren(...D.sources.filter((s) => !s.horsListe).map((s) => {
+  const jx = jeuxDeSource(s.id), pts = !s.horsSchema && h('span', { class: 'pts', 'aria-hidden': 'true' }, jx.slice(0, 8).map(disque), jx.length > 8 && h('span', { class: 'plus ui' }, `+${jx.length - 8}`)), titre = h('h3', { class: 'ui' }, s.nom);
   const corps = [s.nature && h('span', { class: 'nature ui' }, s.nature), h('p', {}, s.role), s.mention && h('p', { class: 'mention' }, s.mention),
     h('div', { class: 'bas' }, lienExt(s, 'Voir le site'), !s.horsSchema && h('button', { type: 'button', class: 'lien-src ui', 'aria-label': `Voir les jeux de ${court(s)}`, on: () => { Object.assign(E, { vue: 'schema', envers: false }); choisirSource(s.id); if (large.matches) $('.inter').scrollIntoView({ block: 'start' }); } }, 'Voir ses jeux'), !petit.matches && pts)];
   return petit.matches ? h('details', { class: 'fiche pli' }, h('summary', {}, titre, pts, chev()), h('div', { class: 'dedans' }, corps)) : h('article', { class: 'fiche' }, titre, corps);
@@ -651,6 +669,7 @@ const annoncer = () => {
 let vueRendue = '', dernierChoix = '';
 function rendre() {
   const k = document.activeElement?.dataset?.k, schema = E.vue === 'schema', sig = `${E.vue}|${large.matches}`;
+  if (jeuVu()) E.m = jeuDe[jeuVu()].mode;
   $('.inter').dataset.vue = E.vue;
   document.querySelectorAll('.inter button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.vue === E.vue)));
   if (schema && large.matches && vueRendue === sig && G?.el.isConnected && G.cle === cleDessin()) {
@@ -676,7 +695,7 @@ large.addEventListener('change', () => { if (D) { E.bloc = null; rendre(); } });
 petit.addEventListener('change', () => { if (D) { grille(); rendre(); } });
 let attente; addEventListener('resize', () => { cancelAnimationFrame(attente); attente = requestAnimationFrame(dessiner); });
 
-fetch('/sources/sources.json?v=2026-12-25a').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+fetch('/sources/sources.json?v=2026-12-25b').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
   D = d; const idx = (l) => Object.fromEntries(l.map((x) => [x.id, x]));
   jeuDe = idx(D.jeux); srcDe = idx(D.sources); typeDe = idx(D.types); langDe = idx(D.langues); affDe = idx(D.affichages); etatDe = idx(D.etats);
   ROUTES = D.jeux.flatMap((j) => D.types.flatMap((t) => D.langues.flatMap((l) => {
