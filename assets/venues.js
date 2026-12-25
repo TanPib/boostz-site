@@ -18,7 +18,10 @@
 // lot E, elle montre aussi ses événements et ses séries, masquables de même.
 // Depuis le passage récompensé (31/10/2026), elle porte aussi le QR code du
 // comptoir d'une boutique partenaire : sa référence, son aperçu, le sticker à
-// télécharger, et le nombre de passages validés, jamais qui.
+// télécharger, et le nombre de passages validés, jamais qui. Depuis le
+// 19/12/2026, le sticker est le même pour toutes et le QR de chacune est une
+// étiquette : « Stickers du comptoir », au-dessus de l'Annuaire, donne le
+// sticker commun et la planche des étiquettes.
 //
 // BRANCHÉ COMME data.js : l'état vit ici. admin.js n'importe que le chargement
 // (pour le badge de l'onglet), le rendu et le compteur, et passe au rendu ses
@@ -26,7 +29,7 @@
 // texte venu de l'API passe par el() et textContent, jamais par du HTML.
 import { call } from './api.js';
 import { el, put, clear, dateFr, dateTime } from './chrome.js';
-import { stickerFiles, stickerPreviewSrc } from './counter-sticker.js?v=2026-10-31p';
+import { stickerFiles, stickerPreviewSrc, commonStickerFiles, labelSheetPdf } from './counter-sticker.js?v=2026-12-19a';
 
 // Le nom des volets ouverts sur écran étroit (state.pane dans admin.js) : une
 // demande, ou la fiche d'une boutique de l'Annuaire.
@@ -1346,6 +1349,10 @@ function hostingSection(v, flags) {
 // porte https://boostz.fr/boutique/<code>, que le membre scanne avec l'appli
 // pour valider son passage. La boutique garde sa référence (« B-042 ») du
 // premier code à toujours : régénérer ne change que le code caché dans le QR.
+// Depuis le 19/12/2026, le sticker est commun et le QR une étiquette collée
+// dessus (counter-sticker.js) : « Étiquette QR » ouvre la planche avec cette
+// boutique cochée ; « Sticker complet » garde le sticker de la seule boutique,
+// QR compris, pour une impression à part.
 // « Générer », « Régénérer » et « Désactiver » sont inscrits au journal par le
 // serveur ; le sticker est dessiné ici (counter-sticker.js), et seul son
 // téléchargement est signalé au serveur, pour le journal. Le code lui-même ne
@@ -1354,7 +1361,7 @@ const counterPath = (v, verb = '') => venuePath(v) + '/counter-code' + (verb ? '
 
 function generateCounter(ctx, v) {
   return venueGesture(ctx, v, () => call(counterPath(v), { method: 'POST', body: {} }), {
-    message: (f) => 'QR code ' + (counterRefOf(f) || '') + ' créé pour ' + v.name + ' : télécharge le sticker.'
+    message: (f) => 'QR code ' + (counterRefOf(f) || '') + ' créé pour ' + v.name + ' : imprime son étiquette (« Étiquette QR »).'
   });
 }
 
@@ -1363,12 +1370,12 @@ async function regenerateCounter(ctx, v) {
   const ref = counterRefOf(v);
   const ok = await ctx.ask({
     title: 'Régénérer le QR code ' + ref,
-    text: 'Le sticker collé chez ' + v.name + ' cessera de marcher tout de suite : le scanner ne rapportera plus rien. La référence ' + ref + ' ne change pas, seul le code du QR change. Il faudra imprimer le nouveau sticker et l’envoyer à la boutique.',
+    text: 'L’étiquette QR collée chez ' + v.name + ' cessera de marcher tout de suite : la scanner ne rapportera plus rien. La référence ' + ref + ' ne change pas, seul le code du QR change. Il faudra imprimer la nouvelle étiquette et l’envoyer à la boutique, qui la collera sur l’ancienne.',
     confirmLabel: 'Régénérer', tone: 'red'
   });
   if (!ok) return;
   return venueGesture(ctx, v, () => call(counterPath(v, 'regenerate'), { method: 'POST', body: {} }), {
-    message: 'Nouveau QR code pour ' + ref + ' : l’ancien sticker ne marche plus. Télécharge le nouveau et envoie-le à ' + v.name + '.'
+    message: 'Nouveau QR code pour ' + ref + ' : l’ancienne étiquette ne marche plus. Imprime la nouvelle (« Étiquette QR ») et envoie-la à ' + v.name + '.'
   });
 }
 
@@ -1432,9 +1439,184 @@ async function downloadSticker(ctx, v) {
   else ctx.toast('Sticker ' + c.ref + ' téléchargé, mais le QR seul : ' + out.fallback + '.', 'note');
 }
 
+// ---------- Les stickers du comptoir (19/12/2026) ----------
+// Le sticker est le même pour toutes les boutiques ; le QR de chacune est une
+// étiquette collée dans son carré blanc (counter-sticker.js). Cette fenêtre
+// donne les deux : le sticker commun, pour l'imprimeur, une fois pour toutes,
+// et la planche des étiquettes des boutiques cochées, à imprimer sur une
+// feuille A4 adhésive. La liste : les partenaires, toutes pages de
+// l'Annuaire ; seules celles qui ont un QR vivant se cochent. L'adresse de
+// chaque QR vient de sa fiche, relue au moment de dessiner : la liste ne la
+// donne pas, et un code régénéré entre-temps ne doit pas partir imprimé.
+// Chaque étiquette téléchargée est inscrite au journal, comme un sticker.
+const urlOkOf = (c) => !!c && typeof c.url === 'string' && /^https:\/\//.test(c.url) && c.url.endsWith('/' + c.code);
+// Les cases d'une feuille : 3 × 4 sur le design de 2026. labelSheetPdf ramène
+// une case trop loin à la dernière de la feuille.
+const SHEET_CELLS = 12;
+// Par référence, celles qui n'en ont pas encore à la fin.
+const byRef = (a, b) => (counterRefOf(a) ? 0 : 1) - (counterRefOf(b) ? 0 : 1)
+  || String(counterRefOf(a) || '').localeCompare(String(counterRefOf(b) || ''), 'fr', { numeric: true })
+  || String(a.name || '').localeCompare(String(b.name || ''), 'fr');
+
+async function partnerVenues() {
+  const out = [];
+  for (let page = 1; page <= 40; page++) {
+    const data = await call('/admin/venues?partner=1' + (page > 1 ? '&page=' + page : ''));
+    const venues = data.venues || [];
+    out.push(...venues);
+    if (!venues.length || out.length >= (data.total || 0)) break;
+  }
+  return out.sort(byRef);
+}
+
+// `only` : la boutique d'une fiche, seule cochée ; sinon toutes celles qui
+// ont un QR vivant.
+function counterStickersDialog(ctx, { only = null } = {}) {
+  if (document.querySelector('dialog.adm-stickers')) return;
+  const st = { venues: null, error: null, checked: new Set(), busy: false, note: null };
+  const body = el('div', { class: 'bz-stack', style: { gap: '14px' } });
+  const dialog = el('dialog', { class: 'bz-dialog adm-stickers', 'aria-label': 'Stickers du comptoir' }, body);
+  const close = () => {
+    if (st.busy) return;
+    dialog.close();
+    dialog.remove();
+  };
+  dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+  const start = el('select', { class: 'bz-input', id: 'stk-start', style: { width: 'auto' } },
+    Array.from({ length: SHEET_CELLS }, (_, i) => el('option', { value: String(i), text: 'case ' + (i + 1) })));
+
+  const load = async () => {
+    st.error = null;
+    paint();
+    try {
+      st.venues = await partnerVenues();
+      st.checked = new Set(st.venues.filter((v) => v.counter_live && (!only || v.id === only)).map((v) => v.id));
+    } catch (e) {
+      st.error = e.message;
+    }
+    paint();
+  };
+
+  const run = async (label, fn) => {
+    if (st.busy) return;
+    st.busy = true;
+    st.note = { type: 'note', text: label };
+    paint();
+    try {
+      st.note = await fn();
+    } catch (e) {
+      st.note = { type: 'err', text: e.message };
+    }
+    st.busy = false;
+    paint();
+  };
+
+  const downloadCommon = () => run('Dessin du sticker commun…', async () => {
+    let out;
+    try {
+      out = await commonStickerFiles();
+    } catch (e) {
+      throw new Error('Le sticker commun n’a pas pu être dessiné : ' + e.message + '.');
+    }
+    for (const file of out.files) saveFile(file);
+    return { type: 'ok', text: 'Sticker commun téléchargé, en SVG et en PNG : imprimer à 100 % (' + (out.print || '88 × 122 mm') + '), en nombre, pour toutes les boutiques.' };
+  });
+
+  const downloadSheet = () => run('Dessin de la planche…', async () => {
+    const chosen = (st.venues || []).filter((v) => v.counter_live && st.checked.has(v.id));
+    if (!chosen.length) throw new Error('Coche au moins une boutique.');
+    const fiches = await Promise.all(chosen.map((v) => call(venuePath(v))));
+    const dead = fiches.filter((f) => !urlOkOf(f.counter_code));
+    if (dead.length) {
+      throw new Error('Pas de QR actif pour ' + dead.map((f) => f.name || 'une boutique').join(', ') + ' : rien n’est imprimé. Ferme et rouvre la fenêtre pour relire la liste.');
+    }
+    const items = fiches.map((f) => ({ url: f.counter_code.url, ref: f.counter_code.ref || counterRefOf(f) || '', name: f.name, city: f.city }));
+    let sheet;
+    try {
+      sheet = await labelSheetPdf(items, { start: Number(start.value) || 0 });
+    } catch (e) {
+      throw new Error('La planche n’a pas pu être dessinée : ' + e.message + '.');
+    }
+    saveFile(sheet);
+    const journal = await Promise.allSettled(fiches.map((f) => call(counterPath(f, 'downloaded'), { method: 'POST', body: { formats: ['etiquette'] } })));
+    const missed = journal.filter((r) => r.status === 'rejected').length;
+    ctx.after(null);
+    const refs = items.map((i) => i.ref).filter(Boolean).join(', ');
+    return {
+      type: missed ? 'err' : 'ok',
+      text: 'Planche téléchargée : ' + plural(items.length, 'étiquette', 'étiquettes') + (refs ? ' (' + refs + ')' : '') + ', ' + plural(sheet.pages, 'page', 'pages')
+        + '. Imprimer en taille réelle (100 %), sur une feuille A4 adhésive.'
+        + (missed ? ' Le journal n’a pas pu en inscrire ' + plural(missed, 'étiquette', 'étiquettes') + '.' : '')
+    };
+  });
+
+  const toggle = (v, on) => {
+    if (on) st.checked.add(v.id);
+    else st.checked.delete(v.id);
+    paint();
+  };
+
+  function paint() {
+    const live = (st.venues || []).filter((v) => v.counter_live);
+    const count = live.filter((v) => st.checked.has(v.id)).length;
+    let list;
+    if (st.error) {
+      list = el('div', { class: 'bz-msg is-err', role: 'alert' },
+        el('span', { text: 'Liste des partenaires indisponible : ' + st.error + ' ' }),
+        el('button', { class: 'bz-btn is-sm', type: 'button', text: 'Réessayer', onclick: load }));
+    } else if (!st.venues) {
+      list = el('div', { class: 'bz-skeleton', style: { height: '84px' } });
+    } else if (!st.venues.length) {
+      list = el('p', { class: 'bz-small bz-muted', style: { margin: '0' }, text: 'Aucune boutique partenaire pour l’instant.' });
+    } else {
+      list = el('div', { class: 'adm-stk-list', role: 'group', 'aria-label': 'Boutiques dont imprimer l’étiquette' },
+        st.venues.map((v) => {
+          const id = 'stk-' + v.id;
+          const ref = counterRefOf(v);
+          return el('label', { class: 'adm-stk-row', for: id, 'aria-disabled': v.counter_live ? null : 'true' },
+            el('input', { type: 'checkbox', id, checked: v.counter_live && st.checked.has(v.id), disabled: !v.counter_live || st.busy, onchange: (e) => toggle(v, e.target.checked) }),
+            el('b', { class: 'adm-stk-ref', text: ref || '—' }),
+            el('span', { class: 'adm-stk-name', text: [v.name, v.city].filter(Boolean).join(' · ') || '—' }),
+            v.counter_live ? null : el('span', { class: 'bz-tiny', text: ref ? 'QR désactivé' : 'pas encore de QR' }));
+        }));
+    }
+    const allOn = live.length > 0 && count === live.length;
+    put(clear(body),
+      el('h2', { class: 'bz-h3', style: { fontSize: '16px' }, text: 'Stickers du comptoir' }),
+      el('p', { class: 'bz-small bz-muted', style: { margin: '0', lineHeight: '1.6' },
+        text: 'Le sticker est le même pour toutes les boutiques. Le QR de chacune est une étiquette, imprimée ici et collée dans le carré blanc du sticker, entre ses repères. Un QR régénéré, c’est une étiquette neuve collée sur l’ancienne.' }),
+      el('section', { class: 'bz-stack', style: { gap: '8px' } },
+        el('span', { class: 'bz-eyebrow', text: 'Le sticker commun' }),
+        el('p', { class: 'bz-small', style: { margin: '0' }, text: 'Pour l’imprimeur, en nombre : 88 × 122 mm, fond perdu de 3 mm compris. Ni QR ni référence, un carré blanc et ses repères.' }),
+        el('div', { class: 'bz-row' },
+          el('button', { class: 'bz-btn is-sm', type: 'button', text: 'Télécharger le sticker commun', disabled: st.busy, onclick: downloadCommon }))),
+      el('section', { class: 'bz-stack', style: { gap: '8px' } },
+        el('div', { class: 'bz-row', style: { justifyContent: 'space-between', gap: '8px' } },
+          el('span', { class: 'bz-eyebrow', text: 'Les étiquettes QR' }),
+          live.length > 1 ? el('button', { class: 'bz-btn is-sm', type: 'button', text: allOn ? 'Tout décocher' : 'Tout cocher', disabled: st.busy,
+            onclick: () => { st.checked = allOn ? new Set() : new Set(live.map((v) => v.id)); paint(); } }) : null),
+        list,
+        el('div', { class: 'bz-row', style: { gap: '8px', alignItems: 'center' } },
+          el('label', { class: 'bz-small', for: 'stk-start', text: 'Commencer à la' }), start),
+        el('span', { class: 'bz-tiny', text: 'Feuille A4 adhésive pleine page : ' + SHEET_CELLS + ' étiquettes de 52 × 57 mm, de gauche à droite et de haut en bas. Une feuille déjà entamée reprend à sa première case libre.' }),
+        el('div', { class: 'bz-row' },
+          el('button', { class: 'bz-btn is-violet is-sm', type: 'button', disabled: st.busy || !count,
+            text: count ? 'Télécharger la planche (' + plural(count, 'étiquette', 'étiquettes') + ')' : 'Télécharger la planche', onclick: downloadSheet }))),
+      st.note ? el('div', { class: 'bz-msg is-' + st.note.type, role: st.note.type === 'err' ? 'alert' : 'status', text: st.note.text }) : null,
+      el('div', { class: 'bz-row', style: { justifyContent: 'flex-end' } },
+        el('button', { class: 'bz-btn', type: 'button', text: 'Fermer', disabled: st.busy, onclick: close })));
+    start.disabled = st.busy;
+  }
+
+  document.body.append(dialog);
+  dialog.showModal();
+  load();
+}
+
 // Ce qu'on imprime. Le sticker complet (assets/sticker/comptoir.svg) donne
 // sa taille ; le QR seul, le repli, se pose dans la zone QR du design.
-const PRINT_FULL = (print) => 'Imprimer à 100 % (' + (print || '88 × 122 mm, fond perdu de 3 mm compris') + ').';
+// L'aperçu de la fiche montre le sticker commun une fois l'étiquette collée.
+const PRINT_FULL = (print) => 'L’aperçu : le sticker commun, l’étiquette collée. « Étiquette QR » : la planche A4 à imprimer sur papier adhésif. « Sticker complet » : le sticker de cette seule boutique, QR compris, pour une impression à part (à 100 %, ' + (print || '88 × 122 mm, fond perdu de 3 mm compris') + ').';
 const PRINT_QR_ONLY = 'À l’impression, le QR doit mesurer au moins 3 cm : imprime la carte du sticker à au moins 57 mm de large. Les fichiers sont à placer dans la zone QR du design, la référence sous le QR.';
 
 // L'aperçu : le fichier SVG lui-même, dessiné par la console - le sticker
@@ -1465,7 +1647,7 @@ function counterSection(ctx, v, flags, busy) {
   const tiny = (text) => el('span', { class: 'bz-tiny', style: { display: 'block', marginTop: '6px' }, text });
   // Le code n'entre dans le QR que s'il est bien au bout de l'adresse rendue :
   // un sticker imprimé ne se corrige plus.
-  const urlOk = !!c && typeof c.url === 'string' && /^https:\/\//.test(c.url) && c.url.endsWith('/' + c.code);
+  const urlOk = urlOkOf(c);
   const visits = v.counter_visits || {};
   const counts = codes > 0 ? [
     el('div', { style: { marginTop: '12px' } },
@@ -1513,7 +1695,8 @@ function counterSection(ctx, v, flags, busy) {
           el('span', { class: 'bz-small', style: { overflowWrap: 'anywhere' }, text: c.url || '—' }))),
       urlOk ? null : el('div', { class: 'bz-msg is-err', role: 'alert', style: { marginTop: '10px' }, text: 'L’adresse rendue par le serveur ne se termine pas par le code : le sticker n’est pas dessiné.' }),
       el('div', { class: 'bz-row', style: { gap: '8px', marginTop: '12px' } },
-        el('button', { class: 'bz-btn is-violet is-sm', type: 'button', text: 'Télécharger le sticker', disabled: busy || !urlOk, onclick: () => downloadSticker(ctx, v) }),
+        el('button', { class: 'bz-btn is-violet is-sm', type: 'button', text: 'Étiquette QR', disabled: busy || !urlOk, onclick: () => counterStickersDialog(ctx, { only: v.id }) }),
+        el('button', { class: 'bz-btn is-sm', type: 'button', text: 'Sticker complet', disabled: busy || !urlOk, onclick: () => downloadSticker(ctx, v) }),
         el('button', { class: 'bz-btn is-sm', type: 'button', text: 'Régénérer', disabled: busy, onclick: () => regenerateCounter(ctx, v) }),
         el('button', { class: 'bz-btn is-sm is-red', type: 'button', text: 'Désactiver', disabled: busy, onclick: () => disableCounter(ctx, v) })),
       tiny('Retirer le statut partenaire rend aussi le code caduc, à la fin du préavis ; « Désactiver » le coupe tout de suite.' + (endsAt ? ' Fin annoncée : le code tombera le ' + dateFr(endsAt) + '.' : '')),
@@ -1760,7 +1943,8 @@ function renderDirectory(ctx, levels) {
 
   return el('div', {},
     showList ? levels : null,
-    showList ? el('div', { class: 'bz-row', style: { gap: '8px', marginTop: '12px' } }, search, partnerFilter) : null,
+    showList ? el('div', { class: 'bz-row', style: { gap: '8px', marginTop: '12px' } }, search, partnerFilter,
+      el('button', { class: 'bz-tab', type: 'button', 'aria-haspopup': 'dialog', onclick: () => counterStickersDialog(ctx) }, 'Stickers du comptoir')) : null,
     showList ? alerts : null,
     el('div', { class: 'adm-split', style: { marginTop: '12px' } },
       showList ? card : null,

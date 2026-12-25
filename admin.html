@@ -776,6 +776,15 @@
   .pr-venue-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
   .pr-venue-cand { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--line); padding: 10px 0; }
   .pr-venue-cand b { margin-right: 6px; }
+  /* Les stickers du comptoir (19/12/2026) : les boutiques dont imprimer l'étiquette. */
+  .adm-stickers { width: min(92vw, 520px); }
+  .adm-stk-list { display: grid; max-height: 260px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; }
+  .adm-stk-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; font-size: 12.5px; cursor: pointer; }
+  .adm-stk-row + .adm-stk-row { border-top: 1px solid var(--line); }
+  .adm-stk-row[aria-disabled="true"] { cursor: default; opacity: .6; }
+  .adm-stk-row input { flex: none; margin: 0; accent-color: #7C3AED; }
+  .adm-stk-ref { flex: none; min-width: 48px; font-family: var(--font-ui); }
+  .adm-stk-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
   .pr-sig-links b { color: #7C3AED; margin-right: 6px; padding-right: 12px; border-right: 1px solid #D9C4FB; }
   .pr-warn { margin-top: 8px; background: rgba(245,166,35,.1); border: 1px solid rgba(245,166,35,.6); color: #F8C46A; }
   .pr-tpl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
@@ -816,6 +825,6 @@
     </div>
   </div>
 </main>
-<script type="module" src="assets/page-admin.js?v=2026-12-24g"></script>
+<script type="module" src="assets/page-admin.js?v=2026-12-25a"></script>
 </body>
 </html>
