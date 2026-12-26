@@ -11,7 +11,7 @@
 <link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/assets/vitrine/icone-app-180.png">
 <meta name="theme-color" content="#0B0812">
-<link rel="preload" href="/sources/sources.json?v=2026-12-26d" as="fetch" crossorigin>
+<link rel="preload" href="/sources/sources.json?v=2026-12-26e" as="fetch" crossorigin>
 <link rel="preload" href="/assets/fonts/outfit-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/dmsans-var.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -130,7 +130,7 @@ h1 .doux{color:var(--violet)}
 .anime .barre i{animation:pousse .5s var(--glisse) both}
 @keyframes pousse{from{transform:scaleX(0)}}
 .b-couvert{background:var(--couvert)}
-.b-partiel{background:repeating-linear-gradient(90deg,var(--partiel) 0 8px,transparent 8px 11px)}
+.b-partiel{background:var(--couvert)}
 .b-repere{background:var(--repere)}.b-commun{background:var(--commun)}
 .mes .res{grid-column:1/-1;text-align:right;font-weight:600;white-space:nowrap}.px .res{display:block}
 .c-couvert{color:var(--couvert)}.c-partiel{color:var(--partiel)}.c-repere{color:var(--repere)}.c-commun{color:var(--commun)}.c-saisie{color:var(--saisie)}.c-absent{color:#A49DB8}
@@ -419,6 +419,87 @@ h1 .doux{color:var(--violet)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="/assets/topbar.css?v=2026-12-26a">
+<style>
+:root{--partiel:#C9B6FA}
+.uk{width:17px;height:12px;border-radius:3px;object-fit:cover;display:inline-block;vertical-align:-1px;margin:0 3px}
+.jour{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:-4px 0 24px;padding:0}.jour a{--p:#C4B5FD;display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:0 16px;border-radius:20px;background:color-mix(in srgb,var(--p) 13%,transparent);color:color-mix(in srgb,var(--p) 75%,#fff);font-size:14px;white-space:nowrap;text-decoration:none}.jour a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--p)}.jour a:hover{background:color-mix(in srgb,var(--p) 22%,transparent)}.jour .p-cote a{--p:#5FD3A3}.jour .p-ind a{--p:#93A5FF}#sources,#independant{scroll-margin-top:90px}
+.jour .tel{display:none}
+@media (max-width:699px){.jour .pc{display:none}.jour .tel{display:inline}.jour{gap:8px}.jour .p-cote{order:-1;flex-basis:100%;text-align:center}.jour a{font-size:13px;padding:0 13px;gap:7px}}
+@media (max-width:374px){.jour a{font-size:12px;padding:0 10px}}
+.progres{scroll-margin-top:90px;margin-top:56px;padding:24px 18px;border-radius:22px;background:#1E1730;display:grid;gap:22px}.progres h2{margin:0;font-size:24px;line-height:1.15;color:#fff}.progres p{margin:10px 0 0;color:var(--corps)}.progres .gros{display:grid;gap:2px;margin-top:18px}.progres .gros b{font-size:38px;line-height:1.1;color:#8FE6C2}.progres .gros span{font-size:14px}
+.progres ol{list-style:none;margin:0;padding:0;display:grid;gap:16px}.progres li{display:grid;gap:2px;padding-left:18px;border-left:2px solid #3B2F57}.progres li:first-child{border-color:var(--couvert)}.progres time{font-size:12.5px;color:#B5ABCC}.progres li b{color:#fff;font-size:15px}.progres li span{font-size:14px;color:var(--corps)}
+@media (min-width:900px){.progres{grid-template-columns:1fr 1.15fr;gap:48px;padding:36px 40px;align-items:center}.progres h2{font-size:30px}.progres .gros b{font-size:48px}}
+.pt{width:6px;height:6px;border-radius:50%;background:#C4B5FD;margin:7px 0 0 5px}
+.chiffres{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 40px;margin:22px 0 26px;padding:0}
+.chiffres li{display:grid;justify-items:center;gap:2px}.chiffres b.h{font-size:36px;line-height:1.1;color:#fff}.chiffres li:nth-child(even) b{color:#C4B5FD}.chiffres span{font-size:14px;color:var(--corps)}
+@media (max-width:699px){.chiffres{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0 18px}.chiffres b.h{font-size:24px;white-space:nowrap}.chiffres span{font-size:13px}}
+@media (max-width:374px){.mini-l .uk{width:13px;height:9px;margin:0}}
+
+/* ---- refonte : une grille, trois rayons (20, 14, 10), des marges de 8 en 8 ---- */
+.haut{text-align:left;display:grid;gap:20px;padding-top:24px}
+.haut .h{font-size:30px}.haut p{margin:10px 0 0;max-width:none}
+.jour{justify-content:flex-start;margin:18px 0 0}.jour a{min-height:38px;padding:0 14px;font-size:13.5px}.jour .p-cote{order:0;text-align:left}.chiffres .tel{display:none}
+.chiffres{display:grid;grid-template-columns:auto auto;gap:16px 24px;margin:0;padding:18px 20px;border-radius:20px;background:var(--panneau);justify-content:space-between}
+.chiffres li{justify-items:start;gap:2px}.chiffres b.h{font-size:23px;white-space:nowrap}.chiffres li:nth-child(n) b{color:#fff}.chiffres li:nth-child(2) b,.chiffres li:nth-child(4) b{color:var(--violet)}.chiffres span{font-size:13px}
+.vues{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;margin-top:40px}
+.vues h2,.toutes>.h,.progres h2{font-size:24px;line-height:1.15}
+.inter{margin:0;border-radius:14px}.inter i{border-radius:10px}.inter button{min-height:40px;min-width:118px;font-size:14px;border-radius:10px}
+.filtres{margin-top:16px;gap:10px}
+.modes{border-radius:14px;padding:3px}.modes button{min-height:40px;font-size:14px;border-radius:11px}
+.seg{border-radius:14px}.seg button{border-radius:11px;min-height:40px}
+.legende{margin:16px 0 12px;gap:8px 18px}
+.legende .l-t{display:none}
+.aide dt{display:flex;align-items:center;gap:8px;white-space:nowrap}.aide dt .uk{margin:0}
+.table{gap:12px}.ligne::before{display:none}
+.type{border-top:0}
+.cel{border-radius:14px}
+.toutes,.progres{margin-top:48px}
+.toutes>.h{margin-bottom:0}.grille{gap:12px;margin-top:16px}.fiche:not(.pli){padding:18px 20px;border-radius:20px}
+.indep{margin-top:12px;border-radius:20px;border-color:transparent;background:rgba(147,165,255,.09)}
+.progres{border-radius:20px;padding:22px 20px;background:var(--panneau)}
+@media (max-width:699px){
+ .jour a{padding:0 12px;min-height:36px}
+ .chiffres{display:flex;justify-content:space-between;gap:10px;padding:14px 16px}.chiffres .lgs,.chiffres .pc{display:none}.chiffres .tel{display:inline}.haut .chiffres b.h{font-size:20px}
+ .vues{margin-top:24px}.vues h2{display:none}.inter{width:100%;background:var(--panneau);border:0;padding:3px}.inter i{top:3px;bottom:3px;left:3px;width:calc(50% - 3px)}.inter button{min-height:44px}
+ .filtres{margin-top:8px;gap:8px}.modes button{min-height:44px}
+ .rangs{flex-wrap:nowrap}.rangs .seg{width:auto;flex:1 1 auto}.rangs .seg button{padding:0 5px;font-size:13px}
+ .legende{justify-content:space-between;margin:6px 0 6px}.legende span.e:not(.vo){display:none}.legende .l-t{display:block;margin-left:auto;margin-right:-4px}.legende .info{margin:-6px -11px -6px -14px}
+ .ligne{border-radius:20px}.tete-jeu{padding:12px 14px 8px}.corps-jeu,.mini-l .corps-jeu{padding:0 12px 12px}.mini-l .type{gap:6px;padding-bottom:10px}.mini-l .cel.mini{padding:8px 10px;min-height:56px}
+ .toutes{margin-top:40px}.progres{margin-top:40px}
+}
+@media (max-width:374px){.rangs{flex-wrap:wrap}.rangs .seg{flex-basis:100%}.mini-l .cel.mini{padding:8px 5px 8px 7px}}
+@media (min-width:700px){
+ .filtres{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:16px;border-radius:20px;background:var(--panneau)}
+ .filtres .modes,.filtres .seg{background:#120D1F}
+ .filtres .aide-m{order:1;flex-basis:100%;max-width:none;margin:0;background:#120D1F;border:0}
+ .filtres .jeux{order:2;flex-basis:100%}
+ .jeux .puce{background:rgba(11,8,18,.42)}.jeux .puce[aria-pressed=true]{background:var(--choix-fond)}
+}
+@media (min-width:900px){
+ .haut{grid-template-columns:minmax(0,1fr) auto;gap:48px;align-items:center;padding-top:36px}.haut .h{font-size:42px}.haut p{font-size:17px}
+ .chiffres{padding:22px 28px;gap:18px 40px}.chiffres b.h{font-size:28px}.haut .chiffres b.h{font-size:28px}
+ .vues{margin-top:48px}.vues h2,.toutes>.h,.progres h2{font-size:28px}
+ .toutes,.progres{margin-top:72px}
+ .progres{padding:36px 40px}
+}
+@media (min-width:900px){.haut .chiffres b.h{font-size:28px}}@media (max-width:374px){.haut .chiffres b.h{font-size:17px}.chiffres span{font-size:12px}}
+@media (min-width:1000px){
+ .jeux .puce{min-height:84px;padding:10px 4px;border-radius:14px;gap:7px;font-size:12.5px}.jeux .puce .disque{width:34px;height:34px}
+ .ent{position:sticky;top:0;z-index:2;align-items:center;min-height:44px;padding:0 12px 0 0;border-radius:0 0 14px 14px;background:#2A2140}.ent{border-radius:14px}.ent .cels span{padding-left:17px}
+ .ligne .haut-ligne{grid-template-columns:228px minmax(0,1fr)}.ent{grid-template-columns:228px minmax(0,1fr)}
+ .tete-jeu{padding:16px 12px 16px 20px;gap:14px}
+ .corps-jeu{padding:12px 12px 12px 0;display:grid;gap:8px}.type{padding:0}
+ .cel{padding:10px 16px;gap:0 12px;min-height:76px}.mes .v{display:inline-flex;align-items:center;justify-content:flex-end;gap:5px}.mes .v .uk{margin:0}.mes .v .ico{width:13px;height:13px}.cel .mes+.mes{margin-top:7px}.barre{height:6px}
+ .detail{padding:0 12px 12px;gap:12px}
+}
+@media (min-width:1000px) and (max-width:1239px){.cel{padding:14px}}
+.haut>*{min-width:0}
+@media (min-width:700px) and (max-width:899px){.chiffres{display:flex;justify-content:space-between}}
+@media (max-width:699px){.aide dl{grid-template-columns:1fr;gap:3px}.aide dd{margin-bottom:11px}.aide dd:last-child{margin:0}}
+@media (max-width:699px){.grille{grid-template-columns:minmax(0,1fr)}.pli h3{min-width:0}}
+@media (max-width:374px){.pli summary{gap:6px;padding:6px 10px}.pli .pts .disque{width:19px;height:19px}.jour a{padding:0 10px;font-size:12px;gap:6px}.jour{gap:6px}}
+@media (min-width:1000px){body:has(#page .large) .vues{max-width:1400px}}
+</style>
 </head>
 <body>
 <header class="in tb">
@@ -429,8 +510,15 @@ h1 .doux{color:var(--violet)}
 
 <main>
 <div class="in haut">
+<div class="mot">
 <h1 class="h">D'où viennent les cartes <span class="doux">et les prix</span></h1>
 <p>Ton jeu, ta langue, nos sources.</p>
+<ul class="jour ui"><li class="p-cote"><a href="#progres">Des cotes plus précises, jour après jour</a></li><li class="p-src"><a href="#sources">Sources citées</a></li><li class="p-ind"><a href="#independant">Service indépendant</a></li></ul>
+</div>
+<ul class="chiffres"><li><b class="h">24</b><span>jeux</span></li><li><b class="h">+ de 340 000</b><span class="pc">cartes, toutes langues</span><span class="tel">cartes, 3 langues</span></li><li class="lgs"><b class="h">3</b><span>langues</span></li><li><b class="h">+ de 15 000</b><span>scellés</span></li></ul>
+</div>
+
+<div class="in vues"><h2 class="h">Jeu par jeu</h2>
 <div class="inter ui" role="group" aria-label="Choisir la vue" data-vue="simple"><i aria-hidden="true"></i>
 <button type="button" data-vue="simple" aria-pressed="true"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 4h12M2 8h8M2 12h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Simple</button>
 <button type="button" data-vue="schema" aria-pressed="false"><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8C8 8 8 3.5 12 3.5M4 8c4 0 4 4.5 8 4.5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="3" cy="8" r="2" fill="currentColor"/><circle cx="13" cy="3.5" r="2" fill="currentColor"/><circle cx="13" cy="12.5" r="2" fill="currentColor"/></svg>Schéma</button>
@@ -440,10 +528,12 @@ h1 .doux{color:var(--violet)}
 <div id="page"><p class="in erreur">Chargement…</p></div>
 <p id="annonce" class="vh" aria-live="polite"></p>
 
+<div class="in"><section class="progres" id="progres" aria-labelledby="t-progres"></section></div>
+
 <section class="in toutes" aria-labelledby="t-sources" id="sources" hidden>
 <h2 class="h" id="t-sources">Toutes les sources</h2>
 <div class="grille" id="grille"></div>
-<p class="indep"><strong>BoostZ est un service indépendant.</strong> Il n'est ni affilié, ni approuvé, ni sponsorisé par les éditeurs des jeux référencés. <a class="lien-src ui" href="/mentions-legales.html#sources-de-donnees-et-credits">Lire les mentions légales</a></p>
+<p class="indep" id="independant"><strong>BoostZ est un service indépendant.</strong> Il n'est ni affilié, ni approuvé, ni sponsorisé par les éditeurs des jeux référencés. <a class="lien-src ui" href="/mentions-legales.html#sources-de-donnees-et-credits">Lire les mentions légales</a></p>
 </section>
 </main>
 
@@ -454,7 +544,7 @@ h1 .doux{color:var(--violet)}
 <p>Éditeur&nbsp;: Tanguy Pibarot, entrepreneur individuel (EI), nom commercial BoostZ, 47 rue Vivienne, 75002 Paris. Hébergeurs et crédits&nbsp;: <a href="/mentions-legales.html">mentions légales</a>. Titulaires de droits&nbsp;: <a href="/mentions-legales.html#titulaires-de-droits">écrivez-nous</a>.</p>
 <p>© 2026 BoostZ</p>
 </div></footer>
-<script src="/sources/page.js?v=2026-12-26d"></script>
+<script src="/sources/page.js?v=2026-12-26e"></script>
 <script type="module" src="/assets/topbar.js?v=2026-12-26a"></script>
 </body>
 </html>

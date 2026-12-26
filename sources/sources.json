@@ -1,5 +1,33 @@
 {
  "majLe": "2026-12-26",
+ "progres": {
+  "titre": "Des cotes plus précises, jour après jour",
+  "texte": "Des prix sont mis à jour tous les jours, et on affine leur calcul au fil des versions.",
+  "nombre": "+ de 70 000",
+  "legende": "prix mis à jour du 20 au 26 décembre 2026",
+  "etapes": [
+   [
+    "2026-12-26",
+    "One Piece et Star Wars",
+    "Des prix plus justes pour One Piece, et un prix pour la plupart des promos Star Wars."
+   ],
+   [
+    "2026-12-22",
+    "Pokémon",
+    "Plus de mille cartes sans cote en ont une, dont des japonaises de 1996 à 2001."
+   ],
+   [
+    "2026-12-11",
+    "Normale ou brillante",
+    "Chaque version de ta carte peut avoir sa propre cote."
+   ],
+   [
+    "2026-10-13",
+    "Cartes abîmées",
+    "Magic et Yu-Gi-Oh! : la valeur suit l'état de ta carte."
+   ]
+  ]
+ },
  "modes": [
   {
    "id": "auto",
@@ -74,7 +102,7 @@
   },
   {
    "id": "repere",
-   "nom": "Autre langue",
+   "nom": "Version anglaise",
    "texte": "Quand ta langue manque, on montre l'image ou le prix de la version anglaise, et c'est écrit."
   },
   {
@@ -89,7 +117,7 @@
   },
   {
    "id": "absent",
-   "nom": "Absent",
+   "nom": "Pas encore",
    "texte": "Rien pour l'instant."
   }
  ],

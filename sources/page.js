@@ -29,7 +29,7 @@ const sv = (tag, attrs = {}, ...enf) => {
   e.append(...enf);
   return e;
 };
-const COUL = { couvert: '#5FD3A3', partiel: '#F0C066', repere: '#93A5FF', commun: '#E4DCF5', saisie: '#6FD3E8', absent: '#8D86A3', neutre: '#7C6BB0' };
+const COUL = { couvert: '#5FD3A3', partiel: '#C9B6FA', repere: '#93A5FF', commun: '#E4DCF5', saisie: '#6FD3E8', absent: '#8D86A3', neutre: '#7C6BB0' };
 // les deux signes de l'appli : l'éclair arrive tout seul, le crayon s'écrit
 const SIGNE = { auto: 'M13 2 4 14h6l-1 8 9-12h-6l1-8z', saisie: 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z' };
 const signe = (m) => sv('svg', { viewBox: '0 0 24 24', class: `ico signe s-${m}`, 'aria-hidden': 'true' }, sv('path', { d: SIGNE[m], fill: 'currentColor' }));
@@ -116,7 +116,7 @@ function convient(r, v = E) {
 
 /* ---------- morceaux communs ---------- */
 const puceJeu = (j) => h('button', { type: 'button', class: 'puce ui', 'data-k': `fj-${j.id}`, 'aria-pressed': String(E.g === j.id), on: () => { E.g = E.g === j.id ? null : j.id; E.ouvert = E.g; E.cel = null; rendre(); } }, disque(j), j.nom);
-const segment = (nom, cle, items) => h('div', { class: 'seg ui', role: 'group', 'aria-label': nom }, items.map((o) => h('button', { type: 'button', 'data-k': `f${cle}-${o.id}`, 'aria-pressed': String(E[cle] === o.id), on: () => { E[cle] = o.id; E.cel = null; rendre(); } }, o.drapeau && drap(o), o.nom)));
+const segment = (nom, cle, items) => h('div', { class: 'seg ui', role: 'group', 'aria-label': nom }, items.map((o) => h('button', { type: 'button', 'data-k': `f${cle}-${o.id}`, 'aria-pressed': String(E[cle] === o.id), 'aria-label': o.dit || null, on: () => { E[cle] = o.id; E.cel = null; rendre(); } }, o.drapeau && drap(o), o.nom)));
 /* ---------- la phrase à compléter : même ordre que les colonnes du schéma ---------- */
 const BLOCS = [
   { cle: 'g', nom: 'Jeu', titre: 'Quel jeu ?', vide: 'un jeu', items: () => D.jeux, dit: (x) => x.nom, signe: disque },
@@ -204,11 +204,11 @@ const legende = () => {
     E.vue === 'schema' && phrase(),
     E.vue === 'schema' && (large.matches || (!E.g && !E.envers)) && blocModes(),
     h('div', { class: 'legende ui', role: 'group', 'aria-label': actif ? 'Légende, clique pour filtrer' : 'Légende' },
-      D.etats.map((e) => (actif ? h('button', { type: 'button', class: 'e', 'data-k': `et-${e.id}`, 'aria-pressed': String(E.f === e.id), on: () => { E.f = E.f === e.id ? null : e.id; rendre(); } }, trait(e.id), ico(e.id), e.nom) : h('span', { class: 'e' }, ico(e.id), e.nom))),
-      h('button', { type: 'button', class: 'info', 'data-k': 'info', 'aria-expanded': String(E.aide), 'aria-label': 'Comprendre la légende', on: () => { E.aide = !E.aide; rendre(); } }, h('b', { 'aria-hidden': 'true' }, 'i')),
+      D.etats.map((e) => (actif ? h('button', { type: 'button', class: 'e', 'data-k': `et-${e.id}`, 'aria-pressed': String(E.f === e.id), on: () => { E.f = E.f === e.id ? null : e.id; rendre(); } }, trait(e.id), ico(e.id), e.nom) : h('span', { class: `e${e.id === 'repere' ? ' vo' : ''}` }, e.id === 'repere' ? h('img', { class: 'uk', src: langDe.en.drapeau, alt: '' }) : ico(e.id), e.id === 'repere' ? 'Version anglaise' : e.nom))),
+      h('span', { class: 'l-t', 'aria-hidden': 'true' }, 'Légende'), h('button', { type: 'button', class: 'info', 'data-k': 'info', 'aria-expanded': String(E.aide), 'aria-label': 'Comprendre la légende', on: () => { E.aide = !E.aide; rendre(); } }, h('b', { 'aria-hidden': 'true' }, 'i')),
       actif && Object.keys(pos).length > 0 && h('button', { type: 'button', class: 'ranger', 'data-k': 'ranger', on: ranger }, 'Ranger les blocs')));
-  if (E.aide) z.append(h('div', { class: 'aide' }, h('dl', {}, D.etats.map((e) => [h('dt', { class: 'ui' }, e.nom), h('dd', {}, e.texte)]),
-    h('dt', { class: 'ui' }, 'Pourcentage'), h('dd', {}, 'La part qui a une image ou un prix. Ce qui vient de l\'anglais est écrit à côté. Affiché seulement quand il est mesuré.'),
+  if (E.aide) z.append(h('div', { class: 'aide' }, h('dl', {}, D.etats.map((e) => [h('dt', { class: 'ui' }, e.id === 'repere' ? h('img', { class: 'uk', src: langDe.en.drapeau, alt: '' }) : ico(e.id), e.id === 'repere' ? 'Version anglaise' : e.nom), h('dd', {}, e.texte)]),
+    h('dt', { class: 'ui' }, 'Pourcentage'), h('dd', {}, 'La part qui a une image ou un prix. Le petit drapeau anglais : tout ou partie vient de la version anglaise. Affiché seulement quand il est mesuré.'),
     E.vue === 'schema' && large.matches && [h('dt', { class: 'ui' }, 'Schéma'), h('dd', {}, 'Survole ou clique un bloc ou un fil. Fais glisser un bloc pour le déplacer. Clique un état de la légende pour ne voir que lui.')],
     h('dt', { class: 'ui' }, 'Annonce'), h('dd', {}, 'eBay et CardTrader donnent des prix demandés, pas des ventes.'))));
   return z;
@@ -239,7 +239,7 @@ const mini = (j, t, l, sel, seule) => {
   const c = j[t.id][l.id], vide = c.etat === 'absent', et = vide ? c : c.liste;
   return h('button', { type: 'button', class: `cel mini${vide ? ' vide' : ''}${seule ? ' seule' : ''}`, 'data-k': `c-${j.id}-${t.id}-${l.id}`, 'aria-pressed': E.g ? String(sel) : null, on: () => (E.g ? (E.cel = { t: t.id, l: l.id }, rendre()) : ouvrirJeu(j, { t: t.id, l: l.id })),
     'aria-label': `${j.nom}, ${t.nom.toLowerCase()}, ${l.nom.toLowerCase()} : ${mot(et).toLowerCase()}.${vide ? '' : ` Prix : ${valeurs(c.prix)}.`}` },
-    h('span', { class: `et ui c-${et.etat}` }, drap(l), ico(et.etat), seule && !vide && mot(et)), h('span', { class: 'px' }, vide ? mot(c) : ['Prix ', h('b', { class: 'ui' }, chiffree(c.prix) ? valeur(c.prix) : c.prix.etat === 'commun' ? 'commun' : c.prix.etat === 'repere' ? 'anglais' : mot(c.prix).toLowerCase()), reste(c.prix) && h('span', { class: `res c-${c.prix.etat}` }, reste(c.prix).replace(/^dont .*/, 'surtout anglais').replace('en anglais', 'anglais').replace(' des cartes', ''))]));
+    h('span', { class: `et ui c-${et.etat}` }, drap(l), ico(et.etat), seule && !vide && mot(et)), h('span', { class: 'px' }, vide ? mot(c) : ['Prix ', h('b', { class: 'ui' }, chiffree(c.prix) ? valeur(c.prix) : c.prix.etat === 'commun' ? 'commun' : c.prix.etat === 'repere' ? 'anglais' : mot(c.prix).toLowerCase()), c.prix.partRepere != null && [' ', h('img', { class: 'uk', src: langDe.en.drapeau, alt: 'en anglais' })]]));
 };
 const vueMini = (types, langues) => {
   const j = petit.matches && E.g && jeuDe[E.g], nl = `--nl:${langues.length}`, vu = j && caseVue(j, types, langues);
@@ -257,7 +257,7 @@ const celulle = (j, t, l) => {
     'aria-label': `${j.nom}, ${t.nom.toLowerCase()}, ${l.nom.toLowerCase()} : ${mot(et).toLowerCase()}.${vide ? '' : ` Images : ${valeurs(c.images)}. Prix : ${valeurs(c.prix)}.`}`,
     style: sel ? 'border-color:#D9C4FB;background:rgba(139,61,255,.16)' : null },
     h('span', {}, h('span', { class: 'lg' }, drap(l), l.nom), h('span', { class: `et ui c-${et.etat}` }, ico(et.etat), mot(et)), !vide && c.liste.nombre && h('span', { class: 'nb' }, `${fmt(c.liste.nombre)} ${t.unite}`)));
-  if (!vide) b.append(h('span', {}, [['Images', c.images], ['Prix', c.prix]].map(([n, m]) => h('span', { class: `mes${chiffree(m) ? '' : ' sec'}` }, h('span', {}, n), h('span', { class: `v ui${chiffree(m) ? '' : ` c-${m.etat}`}` }, valeur(m)), barre(m), reste(m) && h('span', { class: `res c-${m.partRepere != null ? 'repere' : 'commun'}` }, reste(m).replace(/^(dont .*) en anglais/, '$1 anglais'))))));
+  if (!vide) b.append(h('span', {}, [['Images', c.images], ['Prix', c.prix]].map(([n, m]) => h('span', { class: `mes${chiffree(m) ? '' : ' sec'}` }, h('span', {}, n), h('span', { class: `v ui${chiffree(m) ? '' : ` c-${m.etat}`}` }, m.partRepere != null && [h('img', { class: 'uk', src: langDe.en.drapeau, alt: 'en anglais' }), ' '], m.partCommun != null ? [ico('commun'), `${m.partCommun} %`] : valeur(m)), barre(m), null))));
   return b;
 };
 const detail = (j, types, langues) => {
@@ -268,7 +268,7 @@ const detail = (j, types, langues) => {
   return h('div', { class: 'detail', id: `d-${j.id}` },
     h('section', {}, h('h4', { class: 'ui', style: 'display:flex;align-items:center;gap:8px' }, drap(La), `${T.nom} en ${La.nom.toLowerCase()}`), blocs, c.etat !== 'absent' && h('p', { class: 'date' }, `Relevé du ${dateDe(c)}`)),
     h('div', { style: 'display:grid;gap:14px;align-content:start' },
-      h('section', {}, h('h4', { class: 'ui' }, 'Ce qui manque'), types.map((x) => [h('h5', { class: 'ui' }, x.nom), h('ul', { class: 'manque' }, j.manque[x.id].map((m) => h('li', {}, ico('absent'), h('span', {}, m))))])),
+      h('section', {}, h('h4', { class: 'ui' }, 'Bon à savoir'), types.map((x) => [h('h5', { class: 'ui' }, x.nom), h('ul', { class: 'manque' }, j.manque[x.id].map((m) => h('li', {}, h('b', { class: 'pt', 'aria-hidden': 'true' }), h('span', {}, m))))])),
       h('button', { type: 'button', class: 'bouton ui', 'data-k': `vs-${j.id}`, on: () => { Object.assign(E, { g: j.id, t, l, s: null, src: null, envers: false, vue: 'schema' }); rendre(); $('.inter').scrollIntoView({ block: 'start' }); } }, 'Voir le chemin en schéma')));
 };
 // les barres ne se remplissent qu'à l'arrivée ou quand un filtre change
@@ -279,10 +279,10 @@ const vueSimple = () => {
   const nl = `--nl:${langues.length}`;
   return h('div', { class: 'in' },
     h('div', { class: 'filtres' }, blocModes(),
-      !petit.matches && h('div', { class: 'jeux', role: 'group', 'aria-label': 'Jeu', style: `--nj:${duMode().length < 10 ? duMode().length + 1 : Math.ceil((duMode().length + 1) / 2)}` }, h('button', { type: 'button', class: 'puce nue ui', 'data-k': 'fj-tous', 'aria-pressed': String(!E.g), on: () => { E.g = null; E.ouvert = null; E.cel = null; rendre(); } }, 'Tous les jeux'), duMode().map(puceJeu)),
       h('div', { class: 'rangs' },
         segment('Cartes ou scellés', 't', [{ id: null, nom: 'Tout' }, ...D.types]),
-        segment('Langue', 'l', [{ id: null, nom: 'Toutes' }, ...D.langues.map((l) => ({ ...l, nom: large.matches ? l.nom : l.id === 'ja' ? 'JA' : l.id.toUpperCase() }))]))),
+        segment('Langue', 'l', [{ id: null, nom: 'Toutes' }, ...D.langues.map((l) => ({ ...l, nom: petit.matches ? null : l.nom, dit: l.nom }))])),
+      !petit.matches && h('div', { class: 'jeux', role: 'group', 'aria-label': 'Jeu', style: `--nj:${duMode().length < 10 ? duMode().length + 1 : Math.ceil((duMode().length + 1) / 2)}` }, h('button', { type: 'button', class: 'puce nue ui', 'data-k': 'fj-tous', 'aria-pressed': String(!E.g), on: () => { E.g = null; E.ouvert = null; E.cel = null; rendre(); } }, 'Tous les jeux'), duMode().map(puceJeu))),
     legende(),
     petit.matches || (E.m === 'saisie' && !E.g) ? vueMini(types, langues) : h('div', { class: `table${cadre() ? ' anime' : ''}` },
       h('div', { class: 'ent ui', 'aria-hidden': 'true' }, h('span'), h('div', { class: 'cels', style: nl }, langues.map((l) => h('span', {}, drap(l), l.nom)))),
@@ -360,7 +360,7 @@ const voletCorps = () => {
       a && (x ? essaiListe(x) : sourcesDe(m)),
       a?.id === 'prix' && m.sources.some((o) => o.id === 'ebay' || o.id === 'cardtrader') && h('p', { class: 'mention' }, 'Une annonce est un prix demandé, pas une vente.'),
       h('div', { class: 'ailleurs' }, h('p', { class: 'ui' }, 'Dans les autres langues'), h('div', {}, autres.map((o) => { const y = dans(o); return h('button', { type: 'button', class: 'ui', 'data-k': `al-${o.id}`, on: () => { E.l = o.id; rendre(); } }, drap(o), h('span', {}, o.nom), h('span', { class: `v c-${y.etat}` }, ico(y.etat), a && a.id !== 'liste' && y.etat !== 'absent' ? valeurs(y) : mot(y))); }))),
-      h('div', { class: 'ailleurs' }, h('p', { class: 'ui' }, `Ce qui manque en ${t.nom.toLowerCase()} ${j.nom}`), h('ul', { class: 'manque' }, j.manque[t.id].map((y) => h('li', {}, ico('absent'), h('span', {}, y))))),
+      h('div', { class: 'ailleurs' }, h('p', { class: 'ui' }, `Bon à savoir, ${t.nom.toLowerCase()} ${j.nom}`), h('ul', { class: 'manque' }, j.manque[t.id].map((y) => h('li', {}, ico('absent'), h('span', {}, y))))),
       a && h('p', { class: 'date' }, `Relevé du ${jour(m.releve)}`)];
   }
   // une ligne par couple type et langue tant que le choix est large, puis par affichage
@@ -662,6 +662,9 @@ const vueParcours = () => {
 };
 
 /* ---------- toutes les sources ---------- */
+const progres = () => $('#progres').replaceChildren(
+  h('div', {}, h('h2', { class: 'h', id: 't-progres' }, D.progres.titre), h('p', {}, D.progres.texte), h('p', { class: 'gros' }, h('b', { class: 'h' }, D.progres.nombre), h('span', {}, D.progres.legende))),
+  h('ol', {}, D.progres.etapes.map(([d, titre, texte]) => h('li', {}, h('time', { datetime: d, class: 'ui' }, jour(d)), h('b', { class: 'ui' }, titre), h('span', {}, texte)))));
 const grille = () => $('#grille').replaceChildren(...D.sources.filter((s) => !s.horsListe).map((s) => {
   const jx = jeuxDeSource(s.id), pts = !s.horsSchema && h('span', { class: 'pts', 'aria-hidden': 'true' }, jx.slice(0, 8).map(disque), jx.length > 8 && h('span', { class: 'plus ui' }, `+${jx.length - 8}`)), titre = h('h3', { class: 'ui' }, s.nom);
   const corps = [s.nature && h('span', { class: 'nature ui' }, s.nature), h('p', {}, s.role), s.mention && h('p', { class: 'mention' }, s.mention),
@@ -706,14 +709,14 @@ large.addEventListener('change', () => { if (D) { E.bloc = null; rendre(); } });
 petit.addEventListener('change', () => { if (D) { grille(); rendre(); } });
 let attente; addEventListener('resize', () => { cancelAnimationFrame(attente); attente = requestAnimationFrame(dessiner); });
 
-fetch('/sources/sources.json?v=2026-12-26d').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+fetch('/sources/sources.json?v=2026-12-26e').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
   D = d; const idx = (l) => Object.fromEntries(l.map((x) => [x.id, x]));
   jeuDe = idx(D.jeux); srcDe = idx(D.sources); typeDe = idx(D.types); langDe = idx(D.langues); affDe = idx(D.affichages); etatDe = idx(D.etats);
   ROUTES = D.jeux.flatMap((j) => D.types.flatMap((t) => D.langues.flatMap((l) => {
     const c = j[t.id][l.id], b = { j: j.id, t: t.id, l: l.id };
     return c.etat === 'absent' ? [{ ...b, abs: true, eL: 'absent' }] : D.affichages.flatMap((a) => c[a.id].sources.map((s) => ({ ...b, s: a.id, src: s.id, etat: s.etat, eS: c[a.id].etat, eL: c.liste.etat, apport: s.apport })));
   })));
-  grille(); $('#sources').hidden = false; rendre();
+  progres(); grille(); $('#sources').hidden = false; rendre();
   document.fonts?.ready.then(dessiner);
 }).catch((e) => { console.error(e); page.replaceChildren(h('p', { class: 'in erreur' }, 'Les données ne se chargent pas. Recharge la page.')); });
 }
