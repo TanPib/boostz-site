@@ -591,9 +591,9 @@
     "fr": {
      "liste": {
       "etat": "couvert",
-      "nombre": 14928,
-      "texte": "Le nom est français sur presque toutes les cartes. Les extensions gardent leur nom anglais.",
-      "releve": "2026-12-25",
+      "nombre": 14377,
+      "texte": "Les cartes dont le nom français est connu. Les autres sont affichées sous leur nom anglais.",
+      "releve": "2026-12-26",
       "sources": [
        {
         "id": "ygoprodeck",
@@ -626,7 +626,7 @@
      "prix": {
       "etat": "repere",
       "part": 0,
-      "partRepere": 95,
+      "partRepere": 98,
       "texte": "Si tu as la carte en français, on cherche d'abord un prix français. Sinon, c'est la « Cote de la version anglaise ».",
       "releve": "2026-12-26",
       "sources": [
@@ -849,9 +849,9 @@
     "en": {
      "liste": {
       "etat": "couvert",
-      "nombre": 3909,
-      "texte": "Nombre relevé sur les 24 extensions principales. Les decks et les promos s'y ajoutent.",
-      "releve": "2026-12-20",
+      "nombre": 5614,
+      "texte": "Extensions principales, decks et promos. Les cartes DON!! s'y ajoutent.",
+      "releve": "2026-12-26",
       "sources": [
        {
         "id": "optcg",
@@ -867,7 +867,8 @@
      },
      "images": {
       "etat": "couvert",
-      "releve": "2026-12-20",
+      "part": 97,
+      "releve": "2026-12-26",
       "sources": [
        {
         "id": "optcg",
@@ -883,8 +884,8 @@
      },
      "prix": {
       "etat": "couvert",
-      "part": 94,
-      "texte": "Mesuré sur 3 229 cartes, decks et promos compris. Sur les 24 extensions principales, toutes ont un prix.",
+      "part": 97,
+      "texte": "Dans les extensions principales, toutes les cartes ont un prix. Il en manque sur quelques decks et promos.",
       "releve": "2026-12-26",
       "sources": [
        {

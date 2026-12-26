@@ -706,7 +706,7 @@ large.addEventListener('change', () => { if (D) { E.bloc = null; rendre(); } });
 petit.addEventListener('change', () => { if (D) { grille(); rendre(); } });
 let attente; addEventListener('resize', () => { cancelAnimationFrame(attente); attente = requestAnimationFrame(dessiner); });
 
-fetch('/sources/sources.json?v=2026-12-26c').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+fetch('/sources/sources.json?v=2026-12-26d').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
   D = d; const idx = (l) => Object.fromEntries(l.map((x) => [x.id, x]));
   jeuDe = idx(D.jeux); srcDe = idx(D.sources); typeDe = idx(D.types); langDe = idx(D.langues); affDe = idx(D.affichages); etatDe = idx(D.etats);
   ROUTES = D.jeux.flatMap((j) => D.types.flatMap((t) => D.langues.flatMap((l) => {
