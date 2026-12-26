@@ -6,8 +6,8 @@ const large = matchMedia('(min-width:1000px)');
 const petit = matchMedia('(max-width:699px)');
 const ORDRE = { couvert: 4, partiel: 3, repere: 2, saisie: 1, absent: 0 };
 let D, jeuDe, srcDe, typeDe, langDe, affDe, etatDe, ROUTES;
-// m : jeux automatiques ou à saisir. g, t, l : le choix partagé par les deux vues. s, src, envers : propres au schéma.
-const E = { vue: 'simple', g: null, t: null, l: null, s: null, src: null, envers: false, avant: null, ouvert: null, cel: null, aide: false, f: null, survol: null, hors: new Set(), essaiCle: '', bloc: null, m: 'auto' };
+// m : jeux automatiques ou manuels. g, t, l : le choix partagé par les deux vues. s, src, envers : propres au schéma.
+const E = { vue: 'simple', g: null, t: null, l: null, s: null, src: null, envers: false, avant: null, ouvert: null, cel: null, aide: false, aideM: false, f: null, survol: null, hors: new Set(), essaiCle: '', bloc: null, m: 'auto' };
 
 /* ---------- petits outils ---------- */
 const h = (tag, attrs = {}, ...enf) => {
@@ -71,7 +71,7 @@ const enOrdre = (l) => l.map((x, i) => (i ? (!x.rang ? ' et ' : x.rang === l[i -
 const lienExt = (s, txt) => h('a', { class: 'lien-src ui', href: s.lien, target: '_blank', rel: 'noopener' }, txt || court(s));
 const dateDe = (c) => [...new Set(['liste', 'images', 'prix'].map((a) => c[a]?.releve).filter(Boolean))].sort().map(jour).join(' et ');
 
-/* ---------- automatique ou à saisir ---------- */
+/* ---------- automatique ou manuel ---------- */
 const duMode = () => D.jeux.filter((j) => j.mode === E.m);
 const choisirMode = (m) => {
   if (m === E.m) return;
@@ -79,7 +79,10 @@ const choisirMode = (m) => {
   Object.assign(E, { m, f: null, survol: null, bloc: null }); rendre();
 };
 const modes = () => h('div', { class: 'modes ui', role: 'group', 'aria-label': 'Façon d\'ajouter tes cartes' }, D.modes.map((m) => h('button', { type: 'button', 'data-k': `mo-${m.id}`, 'aria-pressed': String(E.m === m.id), on: () => choisirMode(m.id) }, signe(m.id), m.nom, h('span', { class: 'n' }, String(D.jeux.filter((j) => j.mode === m.id).length)))));
-const modeTexte = () => h('p', { class: 'mode-t' }, D.modes.find((m) => m.id === E.m).texte);
+// le filtre, son « i », et l'explication qu'il ouvre dessous
+const blocModes = () => [
+  h('div', { class: 'mode-l' }, modes(), h('button', { type: 'button', class: 'info', 'data-k': 'info-m', 'aria-expanded': String(E.aideM), 'aria-label': 'Automatique ou manuel, quelle différence ?', on: () => { E.aideM = !E.aideM; rendre(); } }, h('b', { 'aria-hidden': 'true' }, 'i'))),
+  E.aideM && h('div', { class: 'aide aide-m' }, D.modes.map((m) => h('p', {}, signe(m.id), h('span', {}, h('strong', { class: 'ui' }, m.nom), ` : ${m.texte}`))))];
 const parMode = (liste, f, tri) => (tri ? [...D.modes].sort((a, b) => (b.id === E.m) - (a.id === E.m)) : D.modes).map((m) => { const l = liste.filter((j) => j.mode === m.id); return l.length > 0 && f(m, l); });
 
 /* ---------- choix ---------- */
@@ -195,7 +198,7 @@ const legende = () => {
   const actif = E.vue === 'schema' && large.matches;
   const z = h('div', {},
     E.vue === 'schema' && phrase(),
-    E.vue === 'schema' && (large.matches || (!E.g && !E.envers)) && modes(),
+    E.vue === 'schema' && (large.matches || (!E.g && !E.envers)) && blocModes(),
     h('div', { class: 'legende ui', role: 'group', 'aria-label': actif ? 'Légende, clique pour filtrer' : 'Légende' },
       D.etats.map((e) => (actif ? h('button', { type: 'button', class: 'e', 'data-k': `et-${e.id}`, 'aria-pressed': String(E.f === e.id), on: () => { E.f = E.f === e.id ? null : e.id; rendre(); } }, trait(e.id), ico(e.id), e.nom) : h('span', { class: 'e' }, ico(e.id), e.nom))),
       h('button', { type: 'button', class: 'info', 'data-k': 'info', 'aria-expanded': String(E.aide), 'aria-label': 'Comprendre la légende', on: () => { E.aide = !E.aide; rendre(); } }, h('b', { 'aria-hidden': 'true' }, 'i')),
@@ -270,7 +273,7 @@ const vueSimple = () => {
   const types = D.types.filter((t) => !E.t || t.id === E.t), langues = D.langues.filter((l) => !E.l || l.id === E.l), jeux = duMode().filter((j) => !E.g || j.id === E.g);
   const nl = `--nl:${langues.length}`;
   return h('div', { class: 'in' },
-    h('div', { class: 'filtres' }, h('div', { class: 'mode-l' }, modes(), modeTexte()),
+    h('div', { class: 'filtres' }, blocModes(),
       !petit.matches && h('div', { class: 'jeux', role: 'group', 'aria-label': 'Jeu', style: `--nj:${duMode().length < 10 ? duMode().length + 1 : Math.ceil((duMode().length + 1) / 2)}` }, h('button', { type: 'button', class: 'puce nue ui', 'data-k': 'fj-tous', 'aria-pressed': String(!E.g), on: () => { E.g = null; E.ouvert = null; E.cel = null; rendre(); } }, 'Tous les jeux'), duMode().map(puceJeu)),
       h('div', { class: 'rangs' },
         segment('Cartes ou scellés', 't', [{ id: null, nom: 'Tout' }, ...D.types]),
@@ -695,7 +698,7 @@ large.addEventListener('change', () => { if (D) { E.bloc = null; rendre(); } });
 petit.addEventListener('change', () => { if (D) { grille(); rendre(); } });
 let attente; addEventListener('resize', () => { cancelAnimationFrame(attente); attente = requestAnimationFrame(dessiner); });
 
-fetch('/sources/sources.json?v=2026-12-25b').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
+fetch('/sources/sources.json?v=2026-12-26a').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => {
   D = d; const idx = (l) => Object.fromEntries(l.map((x) => [x.id, x]));
   jeuDe = idx(D.jeux); srcDe = idx(D.sources); typeDe = idx(D.types); langDe = idx(D.langues); affDe = idx(D.affichages); etatDe = idx(D.etats);
   ROUTES = D.jeux.flatMap((j) => D.types.flatMap((t) => D.langues.flatMap((l) => {

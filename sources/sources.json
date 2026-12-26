@@ -4,12 +4,12 @@
   {
    "id": "auto",
    "nom": "Automatique",
-   "texte": "BoostZ a la liste : tu cherches ta carte et tu l'ajoutes."
+   "texte": "BoostZ a déjà la liste des cartes : tu choisis la tienne."
   },
   {
    "id": "saisie",
-   "nom": "À saisir",
-   "texte": "BoostZ n'a pas la liste : tu écris ta carte. Pour la plupart des jeux, son prix se trouve tout seul."
+   "nom": "Manuel",
+   "texte": "BoostZ n'a pas la liste : tu écris ta carte. On cherche son prix, sauf pour Riftbound, Altered et Naruto Mythos, où tu l'écris aussi."
   }
  ],
  "types": [
@@ -222,7 +222,7 @@
    "famille": "membre",
    "horsListe": true,
    "nature": "Écrit à la main",
-   "role": "Pour les jeux à saisir, tu écris ta carte et tu la prends en photo si tu veux. Sans cote, tu écris aussi son prix."
+   "role": "Pour les jeux manuels, tu écris ta carte et tu la prends en photo si tu veux. Sans cote, tu écris aussi son prix."
   }
  ],
  "jeux": [

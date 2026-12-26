@@ -11,7 +11,7 @@
 <link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/assets/vitrine/icone-app-180.png">
 <meta name="theme-color" content="#0B0812">
-<link rel="preload" href="/sources/sources.json?v=2026-12-25b" as="fetch" crossorigin>
+<link rel="preload" href="/sources/sources.json?v=2026-12-26a" as="fetch" crossorigin>
 <link rel="preload" href="/assets/fonts/outfit-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/dmsans-var.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -84,9 +84,8 @@ h1 .doux{color:var(--violet)}
 .modes button[aria-pressed=true]{background:var(--choix-fond);border-color:var(--choix-bord);color:#fff}
 .modes .n{font-size:12.5px;color:var(--sourd)}
 .s-auto{color:#E8C86A}.s-saisie{color:var(--saisie)}
-.mode-l{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;scroll-margin-top:16px}
-.mode-t{margin:0;font-size:14px;color:var(--corps)}
-.leg .modes{margin:18px 18px 0 0}
+.mode-l{display:flex;align-items:center;gap:14px;scroll-margin-top:16px}
+.leg .mode-l{margin-top:18px}
 .grp-t{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--corps)}
 .volet p.grp-t{margin:14px 0 0}
 .plus{align-self:center;font-size:12px;color:var(--sourd);margin-left:3px}
@@ -99,6 +98,7 @@ h1 .doux{color:var(--violet)}
 @media(hover:hover){.info:hover b{background:var(--choix-fond)}}
 .aide{background:var(--panneau);border:1px solid var(--filet);border-radius:16px;padding:14px 18px;margin:0 0 16px;font-size:13.5px;color:var(--corps);max-width:760px}
 .aide dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+.aide-m{display:grid;gap:10px;font-size:14.5px;margin:0}.aide-m p{display:flex;gap:10px;margin:0}.aide-m .ico{margin-top:3px}.aide-m strong{color:#fff}.leg .aide-m{margin-top:12px}
 .aide dt{color:#fff}.aide dd{margin:0}
 .trait{width:38px;height:8px;flex:none;display:block}
 .ico{width:16px;height:16px;flex:none;display:block}
@@ -322,7 +322,7 @@ h1 .doux{color:var(--violet)}
  .f-x svg{width:14px;height:14px}
  .feuille .choix,.feuille .choix.ch-g{position:static;width:auto;min-width:0;padding:0;border:0;background:none;box-shadow:none;gap:4px}
  .feuille .choix button{min-height:52px;font-size:16px}
- .feuille .choix.ch-src,.feuille .grp{grid-template-columns:1fr 1fr}.feuille .grp .grp-t{padding:6px 8px 0}.leg .modes{display:flex;margin:14px 0 0}.modes button{flex:1}
+ .feuille .choix.ch-src,.feuille .grp{grid-template-columns:1fr 1fr}.feuille .grp .grp-t{padding:6px 8px 0}.leg .mode-l{margin-top:14px}.leg .modes{flex:1}.modes button{flex:1 1 auto}
  .feuille .choix.ch-g button{min-height:46px;font-size:14.5px;padding:4px 8px}.feuille .choix.ch-src button{min-height:46px;font-size:14.5px}
  .feuille .choix.ch-g .v{font-size:0;gap:0}
  .phrase{flex-direction:column;align-items:stretch;gap:4px;padding:14px 16px 6px}
@@ -333,10 +333,10 @@ h1 .doux{color:var(--violet)}
 @media (max-width:699px){
  .haut{padding-top:22px}.haut p{margin-top:8px}
  .inter{display:grid;margin-top:16px}
- .modes{display:flex;width:100%}.modes button{padding:0 6px;gap:6px;min-width:0}.mode-l{gap:8px}.mode-t{font-size:13px;line-height:1.4}
+ .modes{display:flex;flex:1}.modes button{padding:0 6px;gap:6px;min-width:0}
  .filtres{gap:8px;margin-top:14px}.rangs{gap:8px}.rangs .seg{width:100%}.seg button{min-height:44px}.rangs .seg button{flex:1;justify-content:center;padding:0 6px;gap:6px}
  .legende{gap:6px 9px;margin:12px 0;font-size:12.5px;}.legende span.e{gap:4px}.legende .ico{width:14px;height:14px}
- .info{width:44px;height:44px;margin:-10px -12px -10px -9px}
+ .info{width:44px;height:44px;margin:-10px -12px -10px -9px}.mode-l .info{margin:0 -11px 0 -14px}
  .phrase{margin-top:14px;padding:12px 14px 2px}.phrase p{font-size:16px;gap:7px 6px}.bout{display:contents}
  .bloc{min-height:44px;padding:0 10px 0 12px}
 
@@ -453,7 +453,7 @@ h1 .doux{color:var(--violet)}
 <p>Éditeur&nbsp;: Tanguy Pibarot, entrepreneur individuel (EI), nom commercial BoostZ, 47 rue Vivienne, 75002 Paris. Hébergeurs et crédits&nbsp;: <a href="/mentions-legales.html">mentions légales</a>. Titulaires de droits&nbsp;: <a href="/mentions-legales.html#titulaires-de-droits">écrivez-nous</a>.</p>
 <p>© 2026 BoostZ</p>
 </div></footer>
-<script src="/sources/page.js?v=2026-12-25b"></script>
+<script src="/sources/page.js?v=2026-12-26a"></script>
 <script type="module" src="/assets/topbar.js?v=2026-12-26a"></script>
 </body>
 </html>

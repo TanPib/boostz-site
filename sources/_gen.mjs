@@ -181,10 +181,10 @@ const sources=[
 {id:'frankfurter',nom:'Frankfurter',famille:'conversion',horsSchema:true,role:'Convertit en euros les prix en dollars.',mention:'Taux de référence de la Banque centrale européenne',lien:'https://frankfurter.dev'}
 ];
 // le membre : une source à part, jamais dans la liste des sources externes
-sources.push({id:'membre',nom:'Toi',famille:'membre',horsListe:true,nature:'Écrit à la main',role:"Pour les jeux à saisir, tu écris ta carte et tu la prends en photo si tu veux. Sans cote, tu écris aussi son prix."});
+sources.push({id:'membre',nom:'Toi',famille:'membre',horsListe:true,nature:'Écrit à la main',role:"Pour les jeux manuels, tu écris ta carte et tu la prends en photo si tu veux. Sans cote, tu écris aussi son prix."});
 const data={
  majLe:P,
- modes:[{id:'auto',nom:'Automatique',texte:'BoostZ a la liste : tu cherches ta carte et tu l\'ajoutes.'},{id:'saisie',nom:'À saisir',texte:'BoostZ n\'a pas la liste : tu écris ta carte. Pour la plupart des jeux, son prix se trouve tout seul.'}],
+ modes:[{id:'auto',nom:'Automatique',texte:'BoostZ a déjà la liste des cartes : tu choisis la tienne.'},{id:'saisie',nom:'Manuel',texte:'BoostZ n\'a pas la liste : tu écris ta carte. On cherche son prix, sauf pour Riftbound, Altered et Naruto Mythos, où tu l\'écris aussi.'}],
  types:[{id:'cartes',nom:'Cartes',unite:'cartes'},{id:'scelles',nom:'Scellés',unite:'produits'}],
  langues:[{id:'fr',nom:'Français',drapeau:'/assets/vitrine/drapeau-fr.svg'},{id:'en',nom:'Anglais',drapeau:'/assets/vitrine/drapeau-en.svg'},{id:'ja',nom:'Japonais',drapeau:'/assets/vitrine/drapeau-ja.svg'}],
  affichages:[{id:'liste',nom:'Liste',phrase:'de la liste',role:'Les noms, numéros et extensions que tu peux chercher et ajouter.'},{id:'images',nom:'Images',phrase:'des images',role:'La photo ou l\'illustration affichée dans l\'appli.'},{id:'prix',nom:'Prix',phrase:'des prix',role:'La valeur estimée. Les sources sont consultées dans l\'ordre, et la première qui répond donne le prix.'}],
