@@ -49,11 +49,11 @@ let cycle = null;
 
 // LA SCÈNE GARDE SA HAUTEUR PENDANT L'OUVERTURE (14/10/2026). Le booster
 // s'efface et la consigne se replie tout de suite, quand l'éventail, le nom du
-// jeu et « 8 TCG couverts » n'arrivent qu'avec un délai : la scène perdait
+// jeu et « 24 TCG couverts » n'arrivent qu'avec un délai : la scène perdait
 // environ 200 px en 0,4 s puis les reprenait, et tout ce qui l'entoure sautait
 // (sur ordinateur, le texte de gauche, centré sur elle, montait de 100 px puis
 // redescendait). La fermeture faisait l'inverse : le booster revient avant que
-// « 8 TCG couverts » ne parte, et la scène prenait 180 px de trop un instant.
+// « 24 TCG couverts » ne parte, et la scène prenait 180 px de trop un instant.
 // Fermée, elle est plus haute qu'ouverte : sa hauteur de départ est tenue dans
 // les deux sens. Ce qui dépasse un instant à la fermeture déborde sur le fil,
 // encore déplié dessous, sans rien pousser.
