@@ -11,7 +11,7 @@
 <link rel="icon" href="/assets/favicon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/assets/vitrine/icone-app-180.png">
 <meta name="theme-color" content="#0B0812">
-<link rel="preload" href="/sources/sources.json?v=2026-12-26a" as="fetch" crossorigin>
+<link rel="preload" href="/sources/sources.json?v=2026-12-26c" as="fetch" crossorigin>
 <link rel="preload" href="/assets/fonts/outfit-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/dmsans-var.woff2" as="font" type="font/woff2" crossorigin>
 <style>
@@ -22,7 +22,7 @@
 :root{color-scheme:dark;
  --texte:#F5F2FB;--corps:#BFB9CB;--sourd:#A8A2B8;--panneau:#1D1730;--creux:#2A2140;--filet:rgba(255,255,255,.1);
  --violet:#C4B5FD;--choix-fond:rgba(139,61,255,.16);--choix-bord:#D9C4FB;
- --couvert:#5FD3A3;--partiel:#F0C066;--repere:#E4DCF5;--saisie:#6FD3E8;--absent:#8D86A3;
+ --couvert:#5FD3A3;--partiel:#F0C066;--repere:#93A5FF;--commun:#E4DCF5;--saisie:#6FD3E8;--absent:#8D86A3;
  --glisse:cubic-bezier(.22,.7,.25,1)}
 *{box-sizing:border-box}
 html{background:#0B0812;scroll-behavior:auto}
@@ -131,8 +131,9 @@ h1 .doux{color:var(--violet)}
 @keyframes pousse{from{transform:scaleX(0)}}
 .b-couvert{background:var(--couvert)}
 .b-partiel{background:repeating-linear-gradient(90deg,var(--partiel) 0 8px,transparent 8px 11px)}
-.b-repere{background:linear-gradient(180deg,var(--repere) 0 2px,transparent 2px 5px,var(--repere) 5px 7px)}
-.c-couvert{color:var(--couvert)}.c-partiel{color:var(--partiel)}.c-repere{color:var(--repere)}.c-saisie{color:var(--saisie)}.c-absent{color:#A49DB8}
+.b-repere{background:var(--repere)}.b-commun{background:var(--commun)}
+.mes .res{grid-column:1/-1;text-align:right;font-weight:600;white-space:nowrap}.px .res{display:block}
+.c-couvert{color:var(--couvert)}.c-partiel{color:var(--partiel)}.c-repere{color:var(--repere)}.c-commun{color:var(--commun)}.c-saisie{color:var(--saisie)}.c-absent{color:#A49DB8}
 .detail{padding:2px 16px 18px 18px;display:grid;gap:14px}
 .detail section{background:rgba(11,8,18,.42);border-radius:14px;padding:14px 16px}
 .detail h4{margin:0 0 8px;font-size:14px}
@@ -184,7 +185,7 @@ h1 .doux{color:var(--violet)}
 .graphe.range .porte{transition:transform .26s var(--glisse)}
 .nd img{-webkit-user-drag:none;pointer-events:none}
 .nd small{display:flex;align-items:center;gap:4px;min-height:15px;margin-top:2px;white-space:nowrap}
-.nd small.c-couvert{color:var(--couvert)}.nd small.c-partiel{color:var(--partiel)}.nd small.c-repere{color:var(--repere)}.nd small.c-saisie{color:var(--saisie)}
+.nd small.c-couvert{color:var(--couvert)}.nd small.c-partiel{color:var(--partiel)}.nd small.c-repere{color:var(--repere)}.nd small.c-commun{color:var(--commun)}.nd small.c-saisie{color:var(--saisie)}
 .nd small:empty{display:none}.col.c-src .nd{min-height:50px}.col.c-lang .nd{min-height:58px;padding-left:9px;padding-right:6px;gap:7px}.c-lang .nd small{gap:3px}
 .resultat .h,.resultat .etiq{transition:opacity .2s}.cherche .resultat .h,.cherche .resultat .etiq,.cherche .essai .st{opacity:.12}
 .nd small .ico{width:12px;height:12px}
@@ -367,7 +368,7 @@ h1 .doux{color:var(--violet)}
  .pied .in{padding-top:14px;padding-bottom:calc(28px + env(safe-area-inset-bottom))}
  .pied nav{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}.pied nav a{display:flex;align-items:center;min-height:44px;padding:0;line-height:1.25}
 }
-@media (max-width:374px){.legende{gap:6px 5px;font-size:12px;letter-spacing:-.01em}.legende span.e{gap:3px}}
+@media (max-width:374px){.mini-l .cel.mini{padding-left:7px;padding-right:4px}.mini-l .cel.mini .px{font-size:11.5px;letter-spacing:-.02em}.mini-l .cel.mini .px .res{font-size:10.5px;letter-spacing:-.03em}.legende{gap:6px 5px;font-size:12px;letter-spacing:-.01em}.legende span.e{gap:3px}}
 @media (min-width:700px){
  .haut .h{font-size:40px}.haut p{font-size:16px}
  .detail{grid-template-columns:1fr 1fr}.detail .plein{grid-column:1/-1}
@@ -453,7 +454,7 @@ h1 .doux{color:var(--violet)}
 <p>Éditeur&nbsp;: Tanguy Pibarot, entrepreneur individuel (EI), nom commercial BoostZ, 47 rue Vivienne, 75002 Paris. Hébergeurs et crédits&nbsp;: <a href="/mentions-legales.html">mentions légales</a>. Titulaires de droits&nbsp;: <a href="/mentions-legales.html#titulaires-de-droits">écrivez-nous</a>.</p>
 <p>© 2026 BoostZ</p>
 </div></footer>
-<script src="/sources/page.js?v=2026-12-26a"></script>
+<script src="/sources/page.js?v=2026-12-26c"></script>
 <script type="module" src="/assets/topbar.js?v=2026-12-26a"></script>
 </body>
 </html>
