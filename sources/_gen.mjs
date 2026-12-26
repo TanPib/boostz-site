@@ -8,8 +8,12 @@
 // Un pourcentage ne s'écrit que s'il a été mesuré, avec sa date de relevé.
 // « part » ne compte QUE la langue de la colonne. Ce qui vient de l'anglais va dans
 // partRepere, une cote commune à toutes les langues dans partCommun : jamais dans part.
-// La page montre le total et écrit dessous ce qui vient de l'anglais. partTotal : le
-// total mesuré, quand la somme des deux parts arrondies en perd un point.
+// La page montre le total et écrit chaque part sous la barre : leur somme doit faire le
+// total mesuré, l'arrondi perdu va à l'anglais.
+// Prix français : un prix d'eBay France compte comme du français (TanPib, 26/12/2026). La
+// part est celle des produits qui en ont un, au moins 3 annonces en français, mesurée sur
+// 150 cartes ou 50 scellés tirés au hasard par jeu. L'appli le montre toujours, comme cote
+// ou à côté de la cote européenne quand il en est trop loin.
 // Changer ensuite ?v= dans index.html et page.js (cache de 10 minutes).
 //
 // Le tiret bas du nom empêche GitHub Pages de publier ce fichier.
@@ -30,35 +34,35 @@ const sEn=(n,part,date=N,etatL='couvert',txt,img=100)=>({
 const sFr=(n,vrai,ref,tot,etatL='partiel',img=100)=>({
   liste:L(etatL,n,[src('tcgplayer',etatL,'Éditions françaises reconnues à partir du produit anglais')],etatL==='partiel'?"Les éditions françaises que nous savons reconnaître.":null,N),
   images:M('repere',0,[src('tcgplayer','repere','Photo du produit anglais')],"La photo est celle du produit anglais.",N,img),
-  prix:{...(tot?{partTotal:tot}:{}),...M('repere',vrai,[src('ebay','partiel','Annonces françaises, quand il y en a assez',1),src('tcgplayer','repere',"Prix du produit anglais, étiqueté « Réf. anglaise »",2)],
-    `Le prix français d'abord, quand il y a assez d'annonces. Sinon le prix anglais, étiqueté « Réf. anglaise ».`,N,ref)}
+  prix:M('repere',vrai,[src('ebay','partiel','Annonces françaises, quand il y en a assez',1),src('tcgplayer','repere',"Prix du produit anglais, étiqueté « Réf. anglaise »",2)],
+    `Le prix français d'abord, quand il y a assez d'annonces. Sinon le prix anglais, étiqueté « Réf. anglaise ».`,N,tot?tot-vrai:ref)
 });
 const jeux=[
 {id:'pokemon',nom:'Pokémon',couleur:'#F5C93B',embleme:'/assets/vitrine/emb-pokemon.svg',
  cartes:{
   fr:{liste:L('couvert',20233,[src('tcgdex','couvert','Extensions, noms et numéros français')],null,F),
    images:M('partiel',85,[src('tcgdex','partiel','Image de la carte française',1),src('pokemontcg','partiel',"Image de secours, quand la première manque",2)],"Tu peux choisir de voir l'image d'une autre langue quand la française manque : la part monte alors à 97 %.",F),
-   prix:M('commun',null,[...annonces('fr'),src('cardmarket','commun','Cote européenne, toutes langues confondues',2),src('tcgplayer','repere','Prix de la carte anglaise, converti en euros',3)],"Si tu as la carte en français, on cherche d'abord un prix français. Sinon, c'est la cote européenne, commune à toutes les langues.",N)},
+   prix:{...M('couvert',81,[...annonces('fr'),src('cardmarket','commun','Cote européenne, toutes langues confondues',2),src('tcgplayer','repere','Prix de la carte anglaise, converti en euros',3)],"Si tu as la carte en français, on cherche d'abord un prix français. S'il est trop loin de la cote européenne, on garde la cote européenne et on te montre le prix français à côté.",N),partCommun:16}},
   en:{liste:L('couvert',21439,[src('tcgdex','couvert','Extensions, noms et numéros anglais')],null,F),
    images:M('couvert',92,[src('tcgdex','couvert','Image de la carte anglaise',1),src('pokemontcg','partiel','Image de secours, quand la première manque',2)],null,F),
    prix:M('couvert',null,[src('tcgplayer','couvert','Cote américaine, convertie en euros',1),src('cardmarket','couvert','Cote européenne, toutes langues confondues',2),src('ebay','partiel','Annonces, quand aucune cote n\'existe',3)],null,F)},
   ja:{liste:L('couvert',27520,[src('tcgdex','partiel','Extensions et noms japonais'),src('tcgplayer','partiel','Les cartes que la première source n\'a pas')],null,J),
    images:M('couvert',96,[src('tcgplayer','couvert','Image de la carte japonaise'),src('tcgdex','partiel','Image de la carte japonaise')],null,J),
    prix:M('partiel',null,[src('cardmarket','partiel','Cote européenne de la carte japonaise',1),src('tcgplayer','partiel','Cote américaine de la carte japonaise',2),src('cardtrader','partiel','Annonces en japonais',3),src('ebay','partiel','Annonces en japonais',3)],"Certaines cartes japonaises anciennes n'ont pas de prix.",J)}},
- scelles:{fr:sFr(2243,6,59),en:sEn(3010,64),
+ scelles:{fr:sFr(2243,14,51),en:sEn(3010,64),
   ja:{liste:L('partiel',340,[src('tcgplayer','partiel','Produits japonais')]),images:M('couvert',100,[src('tcgplayer','couvert','Photo du produit japonais')]),prix:M('partiel',61,[src('tcgplayer','partiel','Prix du marché américain, converti en euros',1)])}},
  manque:{cartes:["15 % des cartes françaises n'ont pas encore leur image.","Les cartes du jeu mobile Pokémon Pocket ne sont pas suivies."],scelles:["Les prix sont surtout ceux du produit anglais.","Des coffrets sortis seulement en France peuvent manquer."]}},
 {id:'yugioh',nom:'Yu-Gi-Oh!',couleur:'#B189E8',embleme:'/assets/vitrine/emb-yugioh.svg',
  cartes:{
   fr:{liste:L('couvert',14377,[src('ygoprodeck','couvert','Cartes et noms français',1),src('yugipedia','partiel','Noms français qui manquent ailleurs',2)],"Les cartes dont le nom français est connu. Les autres sont affichées sous leur nom anglais.",N),
    images:M('repere',0,[src('ygoprodeck','repere','Image de la carte anglaise')],"L'image est celle de la carte anglaise.",N,100),
-   prix:M('repere',0,[...annonces('fr'),src('tcgplayer','repere',"Prix anglais de l'impression précise",2),src('cardmarket','repere','Cote de la version anglaise',3)],"Si tu as la carte en français, on cherche d'abord un prix français. Sinon, c'est la « Cote de la version anglaise ».",N,98)},
+   prix:M('couvert',51,[...annonces('fr'),src('tcgplayer','repere',"Prix anglais de l'impression précise",2),src('cardmarket','repere','Cote de la version anglaise',3)],"Si tu as la carte en français, on cherche d'abord un prix français. Sinon, c'est la « Cote de la version anglaise ». Si tu choisis l'édition exacte, le prix est celui de cette édition en anglais.",N,47)},
   en:{liste:L('couvert',14928,[src('ygoprodeck','couvert','Cartes, extensions et raretés')]),
    images:M('couvert',100,[src('ygoprodeck','couvert','Image de la carte')]),
    prix:{...M('commun',null,[...annonces('en'),src('tcgplayer','partiel',"Prix de l'impression précise",2),src('cardmarket','commun','Cote européenne, toutes langues confondues',3)],"La plupart des cartes montrent la cote européenne, la même pour toutes les langues.",N),partCommun:95}},
   ja:absent("Aucune source japonaise pour l'instant.")},
- scelles:{fr:sFr(1052,0,57),en:sEn(1231,57),ja:absent("Aucune source japonaise pour l'instant.")},
- manque:{cartes:["Pas de cartes japonaises.","Pas d'image de la carte française.","Les prix sont surtout ceux de la carte anglaise."],scelles:["Pas de scellés japonais.","Les prix sont surtout ceux du produit anglais."]}},
+ scelles:{fr:sFr(1052,14,43),en:sEn(1231,57),ja:absent("Aucune source japonaise pour l'instant.")},
+ manque:{cartes:["Pas de cartes japonaises.","Pas d'image de la carte française.","Une carte française sur deux n'a encore qu'un prix anglais."],scelles:["Pas de scellés japonais.","Les prix sont surtout ceux du produit anglais."]}},
 {id:'onepiece',nom:'One Piece',couleur:'#F2706C',embleme:'/assets/vitrine/emb-onepiece.svg',
  cartes:{fr:absent("Aucune source française pour l'instant."),
   en:{liste:L('couvert',5614,[src('optcg','couvert','Cartes, versions illustrées, decks et promos'),src('tcgplayer','partiel','Les cartes DON!! et des promos qui manquent ailleurs')],"Extensions principales, decks et promos. Les cartes DON!! s'y ajoutent.",N),
@@ -71,7 +75,7 @@ const jeux=[
  cartes:{
   fr:{liste:L('couvert',3463,[src('lorcanajson','couvert','Chapitres, noms et numéros français')]),
    images:M('couvert',100,[src('lorcanajson','couvert','Image de la carte française')]),
-   prix:M('repere',0,[...annonces('fr'),src('tcgplayer','repere','Prix de la carte anglaise, converti en euros',2)],"Si tu as la carte en français, on cherche d'abord un prix français. Sinon, c'est celui de la carte anglaise, et l'appli l'écrit.",N,99)},
+   prix:M('repere',10,[...annonces('fr'),src('tcgplayer','repere','Prix de la carte anglaise, converti en euros',2)],"Si tu as la carte en français, on cherche d'abord un prix français. Sinon, c'est celui de la carte anglaise, et l'appli l'écrit.",N,89)},
   en:{liste:L('couvert',3556,[src('lorcanajson','couvert','Chapitres, noms et numéros anglais')],null,F),
    images:M('couvert',100,[src('lorcanajson','couvert','Image de la carte anglaise')],null,F),
    prix:M('couvert',99,[...annonces('en'),src('tcgplayer','couvert','Cote américaine, convertie en euros',2)],null,F)},
@@ -115,7 +119,7 @@ const jeux=[
    images:M('couvert',99,[src('wowwiki','couvert','Image de la carte'),src('tcgplayer','partiel','Les images que le wiki n\'a pas')]),
    prix:M('partiel',49,[...annonces('en',false),src('tcgplayer','partiel','Cote américaine, convertie en euros',2)],"Le jeu n'est plus édité : beaucoup de cartes ne se vendent presque plus.",N)},
   ja:absent("Aucune source japonaise pour l'instant.")},
- scelles:{fr:sFr(42,0,26,null,'partiel',90),en:sEn(63,20,N,'couvert',null,93),ja:absent("Aucune source japonaise pour l'instant.")},
+ scelles:{fr:sFr(42,7,19,null,'partiel',90),en:sEn(63,20,N,'couvert',null,93),ja:absent("Aucune source japonaise pour l'instant.")},
  manque:{cartes:["Pas de cartes françaises ni japonaises.","Une carte sur deux n'a pas de prix."],scelles:["Pas de scellés japonais.","Peu de prix : le jeu n'est plus édité."]}}
 ];
 /* ---------- les jeux ajoutés le 25/12/2026 ----------

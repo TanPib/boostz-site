@@ -299,8 +299,9 @@
       ]
      },
      "prix": {
-      "etat": "commun",
-      "texte": "Si tu as la carte en français, on cherche d'abord un prix français. Sinon, c'est la cote européenne, commune à toutes les langues.",
+      "etat": "couvert",
+      "part": 81,
+      "texte": "Si tu as la carte en français, on cherche d'abord un prix français. S'il est trop loin de la cote européenne, on garde la cote européenne et on te montre le prix français à côté.",
       "releve": "2026-12-26",
       "sources": [
        {
@@ -331,7 +332,8 @@
         "apport": "Prix de la carte anglaise, converti en euros",
         "etiquette": "Cote EN (carte FR)"
        }
-      ]
+      ],
+      "partCommun": 16
      }
     },
     "en": {
@@ -497,8 +499,8 @@
      },
      "prix": {
       "etat": "repere",
-      "part": 6,
-      "partRepere": 59,
+      "part": 14,
+      "partRepere": 51,
       "texte": "Le prix français d'abord, quand il y a assez d'annonces. Sinon le prix anglais, étiqueté « Réf. anglaise ».",
       "releve": "2026-12-26",
       "sources": [
@@ -652,10 +654,10 @@
       ]
      },
      "prix": {
-      "etat": "repere",
-      "part": 0,
-      "partRepere": 98,
-      "texte": "Si tu as la carte en français, on cherche d'abord un prix français. Sinon, c'est la « Cote de la version anglaise ».",
+      "etat": "couvert",
+      "part": 51,
+      "partRepere": 47,
+      "texte": "Si tu as la carte en français, on cherche d'abord un prix français. Sinon, c'est la « Cote de la version anglaise ». Si tu choisis l'édition exacte, le prix est celui de cette édition en anglais.",
       "releve": "2026-12-26",
       "sources": [
        {
@@ -785,8 +787,8 @@
      },
      "prix": {
       "etat": "repere",
-      "part": 0,
-      "partRepere": 57,
+      "part": 14,
+      "partRepere": 43,
       "texte": "Le prix français d'abord, quand il y a assez d'annonces. Sinon le prix anglais, étiqueté « Réf. anglaise ».",
       "releve": "2026-12-26",
       "sources": [
@@ -855,7 +857,7 @@
     "cartes": [
      "Pas de cartes japonaises.",
      "Pas d'image de la carte française.",
-     "Les prix sont surtout ceux de la carte anglaise."
+     "Une carte française sur deux n'a encore qu'un prix anglais."
     ],
     "scelles": [
      "Pas de scellés japonais.",
@@ -974,10 +976,9 @@
       ]
      },
      "prix": {
-      "partTotal": 86,
       "etat": "repere",
       "part": 21,
-      "partRepere": 64,
+      "partRepere": 65,
       "texte": "Le prix français d'abord, quand il y a assez d'annonces. Sinon le prix anglais, étiqueté « Réf. anglaise ».",
       "releve": "2026-12-26",
       "sources": [
@@ -1086,8 +1087,8 @@
      },
      "prix": {
       "etat": "repere",
-      "part": 0,
-      "partRepere": 99,
+      "part": 10,
+      "partRepere": 89,
       "texte": "Si tu as la carte en français, on cherche d'abord un prix français. Sinon, c'est celui de la carte anglaise, et l'appli l'écrit.",
       "releve": "2026-12-26",
       "sources": [
@@ -1203,10 +1204,9 @@
       ]
      },
      "prix": {
-      "partTotal": 97,
       "etat": "repere",
       "part": 10,
-      "partRepere": 86,
+      "partRepere": 87,
       "texte": "Le prix français d'abord, quand il y a assez d'annonces. Sinon le prix anglais, étiqueté « Réf. anglaise ».",
       "releve": "2026-12-26",
       "sources": [
@@ -1488,10 +1488,9 @@
       ]
      },
      "prix": {
-      "partTotal": 70,
       "etat": "repere",
       "part": 0,
-      "partRepere": 69,
+      "partRepere": 70,
       "texte": "Le prix français d'abord, quand il y a assez d'annonces. Sinon le prix anglais, étiqueté « Réf. anglaise ».",
       "releve": "2026-12-26",
       "sources": [
@@ -1673,10 +1672,9 @@
       ]
      },
      "prix": {
-      "partTotal": 96,
       "etat": "repere",
       "part": 3,
-      "partRepere": 92,
+      "partRepere": 93,
       "texte": "Le prix français d'abord, quand il y a assez d'annonces. Sinon le prix anglais, étiqueté « Réf. anglaise ».",
       "releve": "2026-12-26",
       "sources": [
@@ -2047,8 +2045,8 @@
      },
      "prix": {
       "etat": "repere",
-      "part": 0,
-      "partRepere": 26,
+      "part": 7,
+      "partRepere": 19,
       "texte": "Le prix français d'abord, quand il y a assez d'annonces. Sinon le prix anglais, étiqueté « Réf. anglaise ».",
       "releve": "2026-12-26",
       "sources": [
