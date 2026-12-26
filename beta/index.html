@@ -18,6 +18,7 @@
 <link rel="stylesheet" href="/assets/site.css">
 <link rel="stylesheet" href="/assets/vitrine.css?v=2026-12-26a">
 <link rel="stylesheet" href="/assets/topbar.css?v=2026-12-26a">
+<link rel="stylesheet" href="/assets/haut.css?v=2026-12-26a">
 <style>
   /* LA BÊTA DE GOOGLE PLAY (13/10/2026), dans le style « stickers » de
      l'accueil (vitrine.css). Le test fermé de la Play Console a pour liste de
@@ -38,18 +39,12 @@
      statut de la plateforme et s'ouvrent au toucher. Ce sont des <details> :
      ils s'ouvrent sans JavaScript, et le seul script de la page (en bas) ne
      fait que les garder ouverts sur ordinateur. Chemins absolus : la page vit
-     dans un sous-dossier. */
-  .bt{max-width:640px;margin:0 auto}
-  .bt-hero{display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:44px}
-  .bt-icon{position:relative;width:104px;height:104px;transform:rotate(-4deg)}
-  .bt-icon img{display:block;width:100%;height:100%;border-radius:28px;border:4px solid #F5F2FB;box-shadow:8px 8px 0 #05040A;box-sizing:border-box}
-  .bt-tag{position:absolute;right:-30px;bottom:-12px;padding:5px 11px;border-radius:10px;border:3px solid #F5F2FB;background:#C4B5FD;box-shadow:4px 4px 0 #05040A;color:#1D1730;font-family:"DM Sans",sans-serif;font-weight:700;font-size:12px;letter-spacing:.16em;transform:rotate(8deg)}
-  .bt-title{font-size:40px;margin-top:34px}
-  .bt-lead{max-width:420px;margin-left:auto;margin-right:auto}
+     dans un sous-dossier. Le haut de page vient de haut.css. */
 
   /* Les volets. L'en-tête porte le nom, la voie d'installation et le statut :
      vert quand la bêta est ouverte, lavande avec sa date tant qu'elle attend. */
-  .bt-grid{display:flex;flex-direction:column;gap:22px;margin-top:36px}
+  .bt-grid{display:flex;flex-direction:column;gap:22px;margin-top:32px}
+  .bt-vol,.bt-more{scroll-margin-top:24px}
   .bt-sum{display:flex;align-items:center;gap:12px;padding:16px 14px 16px 16px;list-style:none;cursor:pointer}
   .bt-sum::-webkit-details-marker{display:none}
   .bt-sum:focus-visible{outline:3px solid #C4B5FD;outline-offset:-7px;border-radius:16px}
@@ -111,17 +106,10 @@
   @media (max-width:359px){
     .bt-ico{display:none}
   }
-  @media (min-width:900px){
-    .bt-hero{padding-top:40px}
-    .bt-title{font-size:56px}
-    .bt-title br{display:none}
-    .bt-lead{max-width:640px}
-  }
   /* Côte à côte dès 1 024 px : en dessous, deux colonnes n'ont plus la place
-     pour l'en-tête (nom et pastille), et les volets restent ceux du téléphone,
-     centrés. Le script du bas suit la même largeur. */
+     pour l'en-tête (nom et pastille), et les volets restent ceux du téléphone.
+     Le script du bas suit la même largeur. */
   @media (min-width:1024px){
-    .bt{max-width:none}
     .bt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:40px;margin-top:48px}
     .bt-sum{gap:16px;padding:26px 26px 0}
     .bt-grid.is-fixed .bt-sum{cursor:default;pointer-events:none}
@@ -161,10 +149,16 @@
 <main class="in">
 <div class="bt">
 
-<section class="bt-hero" aria-labelledby="titre">
-  <div class="bt-icon"><img src="/assets/vitrine/icone-app.png" alt="BoostZ"><span class="bt-tag">BÊTA</span></div>
-  <h1 id="titre" class="h bt-title">Teste BoostZ <br><span class="acc">avant sa sortie.</span></h1>
-  <p class="p bt-lead">BoostZ sort le 14&nbsp;janvier 2027. D'ici là, choisis ton téléphone&nbsp;: la bêta est ouverte sur Android et sur iPhone. Ton compte est le même sur les deux&nbsp;: même collection, mêmes Boosties, même Pass.</p>
+<section class="hp" aria-labelledby="titre">
+  <div>
+    <h1 id="titre">Teste BoostZ <span>avant sa sortie</span></h1>
+    <p class="hp-p">Un seul compte sur Android et iPhone&nbsp;: même collection, mêmes Boosties, même Pass.</p>
+    <ul class="hp-l"><li><a class="vert" href="#android">Android ouvert</a></li><li><a class="vert" href="#iphone">iPhone ouvert</a></li><li><a href="#s-savoir">Bon à savoir</a></li></ul>
+  </div>
+  <div class="hp-c app">
+    <img src="/assets/vitrine/icone-app.png" alt="" width="72" height="72">
+    <div class="v"><b>14 janvier 2027</b><span>sortie de BoostZ</span></div>
+  </div>
 </section>
 
 <div class="bt-grid">
@@ -266,7 +260,7 @@
 
 </div>
 
-<section class="bt-more" aria-labelledby="savoir">
+<section class="bt-more" id="s-savoir" aria-labelledby="savoir">
   <p class="kick" style="color:#C4B5FD">Bon à savoir</p>
   <h2 id="savoir" class="h t4">Ce que la bêta<br><span class="acc">attend de toi</span></h2>
   <ul class="pts">
@@ -314,6 +308,11 @@
     }
     var target = location.hash && document.getElementById(location.hash.slice(1));
     if (target && target.classList.contains('bt-vol')) target.open = true;
+    // les raccourcis du haut ouvrent le volet, même déjà visé par l'adresse
+    var raccourcis = document.querySelectorAll('.hp-l a[href="#android"], .hp-l a[href="#iphone"]');
+    for (var i = 0; i < raccourcis.length; i++) {
+      raccourcis[i].addEventListener('click', function () { document.getElementById(this.hash.slice(1)).open = true; });
+    }
     apply();
     if (wide.addEventListener) wide.addEventListener('change', apply);
   })();

@@ -78,11 +78,13 @@ function demarrer({ geo, venues }) {
   const nRegs = new Set(shops.map((s) => s.reg).filter(Boolean)).size;
   if (shops.length) {
     $('ptNShops').textContent = shops.length;
-    $('ptNShopsL').textContent = pluriel(shops.length, 'boutique partenaire', 'boutiques partenaires');
+    $('ptNShopsL').textContent = pluriel(shops.length, 'boutique', 'boutiques');
     $('ptNRegs').textContent = nRegs;
     $('ptNRegsL').textContent = pluriel(nRegs, 'région', 'régions');
     $('ptNRegs').parentElement.hidden = nRegs === 0;
     $('ptFigs').hidden = false;
+  } else {
+    $('ptFigs').remove();
   }
 
   const st = { reg: null, dep: null, sel: null, q: '' };
@@ -257,6 +259,7 @@ function demarrer({ geo, venues }) {
 // pas du serveur.
 charger().then(demarrer).catch((e) => {
   console.warn("Partenaires :", e);
+  if ($('ptFigs')?.hidden) $('ptFigs').remove();
   $('ptScope').textContent = 'La liste des boutiques ne se charge pas pour le moment. Réessaie dans quelques minutes.';
   $('ptHint').hidden = true;
 });

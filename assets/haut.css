@@ -1,0 +1,34 @@
+/* Le haut des pages Partenaires et Bêta (décembre 2026), aux mesures de celui
+   de la page Sources : à gauche le titre, une phrase et des raccourcis vers la
+   suite de la page ; à droite un panneau. Sous 900 px, le panneau passe dessous.
+   La page Sources porte les mêmes valeurs dans sa propre feuille : changer l'une
+   demande de changer l'autre. */
+.hp{display:grid;gap:20px;padding-top:24px}
+.hp>*{min-width:0}
+.hp h1{margin:0;font-family:Outfit,sans-serif;font-weight:800;font-size:30px;line-height:1.06;letter-spacing:-.02em;color:#F5F2FB;text-wrap:balance}
+.hp h1 span{color:#C4B5FD}
+.hp-p{margin:10px 0 0;font:400 15px/1.55 Exo,system-ui,sans-serif;color:#BFB9CB}
+.hp-l{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0;padding:0}
+.hp-l a{--p:#C4B5FD;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 12px;border-radius:20px;background:color-mix(in srgb,var(--p) 13%,transparent);color:color-mix(in srgb,var(--p) 75%,#fff);font-family:"DM Sans",sans-serif;font-weight:700;font-size:13px;white-space:nowrap;text-decoration:none}
+.hp-l a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--p)}
+.hp-l a:hover{background:color-mix(in srgb,var(--p) 22%,transparent)}
+.hp-l a:focus-visible{outline:2px solid #D9C4FB;outline-offset:3px}
+.hp-l .vert{--p:#5FD3A3}.hp-l .bleu{--p:#93A5FF}
+.hp-c{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-radius:20px;background:#1D1730}
+.hp-c b{display:block;font-family:Outfit,sans-serif;font-weight:800;font-size:20px;line-height:1.06;letter-spacing:-.02em;color:#fff;white-space:nowrap}
+.hp-c .v b{color:#C4B5FD}
+.hp-c span{display:block;margin-top:2px;font:400 13px/1.55 Exo,system-ui,sans-serif;color:#BFB9CB}
+.hp-c img{display:block;flex:none;width:48px;height:48px;border-radius:12px}
+.hp-c.app{justify-content:flex-start;gap:14px}
+/* les chiffres arrivent du serveur : leur place est gardée, rien ne saute.
+   !important : site.css cache tout [hidden] de cette façon */
+.hp-c[hidden]{display:flex!important;visibility:hidden}
+@media (max-width:374px){.hp-l{gap:6px}.hp-l a{padding:0 10px;gap:6px;font-size:12px}}
+@media (min-width:700px) and (max-width:899px){.hp-c:not(.app){justify-content:flex-start;gap:64px}}
+@media (min-width:900px){
+  .hp{grid-template-columns:minmax(0,1fr) auto;gap:48px;align-items:center;padding-top:36px}
+  .hp h1{font-size:42px}.hp-p{font-size:17px}
+  .hp-l{gap:10px}.hp-l a{min-height:38px;padding:0 14px;gap:9px;font-size:13.5px}
+  .hp-c{gap:40px;padding:22px 28px}.hp-c b{font-size:28px}
+  .hp-c.app{gap:20px}.hp-c img{width:72px;height:72px;border-radius:18px}
+}
