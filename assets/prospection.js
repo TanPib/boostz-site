@@ -609,7 +609,7 @@ function ficheView(ctx, canWrite) {
     replyCard('presentation', '1. La présentation', 'La réponse après un « oui », avec le deck en PDF, dans le fil de la boutique.'),
     replyCard('convention', '2. La convention', 'Quand la boutique confirme que le partenariat l’intéresse.')) : null;
   const texts = f.opted_out ? null : el('section', { class: 'bz-card' }, el('h3', { class: 'bz-h3', text: 'À copier pour les autres canaux' }),
-    ...[['dm_facebook', 'Message privé Facebook'], ['dm_instagram', 'Message privé Instagram'], ['call_script', 'Trame d’appel'], ['reply_positive', 'Réponse après un « oui » (à coller dans Gmail)'], ['reply_convention', 'Envoi de la convention (à coller dans Gmail)']]
+    ...[['dm_facebook', 'Message privé Facebook'], ['dm_instagram', 'Message privé Instagram'], ['call_script', 'Trame d’appel'], ['reply_positive', 'Réponse après un « oui » (à coller dans Gmail)'], ['reply_convention', 'Envoi de la convention (à coller dans Gmail)'], ['envoi_sticker', 'Envoi du sticker du comptoir (à coller dans Gmail)']]
       .filter(([k]) => f.texts[k] !== undefined).map(([k, label]) => fold('text-' + k, label,
         el('pre', { class: 'pr-pre', text: f.texts[k] }),
         btn('Copier', () => copy(f.texts[k], ctx)))));
@@ -703,6 +703,7 @@ function templatesView(ctx, canWrite) {
           el('span', { class: 'bz-tiny bz-muted', text: 'Plusieurs objets ? Sépare-les par « | » (4 au plus) : ils alternent d’un envoi à l’autre, et la Vue d’ensemble compte les réponses de chacun.' })) : null,
         t.key === 'email_2' ? el('p', { class: 'bz-small bz-muted', text: 'Objet : « Re: » suivi de celui du premier e-mail (la relance part dans son fil).' }) : null,
         t.key === 'reply_positive' || t.key === 'reply_convention' ? el('p', { class: 'bz-small bz-muted', text: 'Envoyée depuis la fiche, avec son PDF (Réglages › Pièces jointes) : objet « Re: » suivi de celui du premier e-mail, dans le fil de la boutique. La signature et la ligne STOP s’ajoutent seules si le texte ne les a pas.' }) : null,
+        t.key === 'envoi_sticker' ? el('p', { class: 'bz-small bz-muted', text: 'À copier depuis la fiche de la boutique (« À copier pour les autres canaux »), dans Gmail, dans son fil, le jour où son sticker part : la date du 14 janvier est ici et non sur le sticker. Gmail ajoute sa signature.' }) : null,
         chips, body,
         el('div', { class: 'bz-row' }, save, reset, test),
         !canWrite ? el('p', { class: 'bz-tiny bz-muted', text: 'Lecture seule : réservé aux super admins.' }) : null),

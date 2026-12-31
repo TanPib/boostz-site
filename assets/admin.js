@@ -19,7 +19,7 @@ import { renderScans } from './scans.js?v=2026-12-23a';
 import { renderHome } from './home.js?v=2026-10-19g';
 import { renderBilling } from './billing.js?v=2026-10-19g';
 import { renderStudio } from './studio.js?v=2026-10-19g';
-import { renderProspection } from './prospection.js?v=2026-12-24';
+import { renderProspection } from './prospection.js?v=2026-12-31a';
 import { renderAnnouncements } from './annonces.js?v=2026-12-10b';
 
 const REASONS = {
