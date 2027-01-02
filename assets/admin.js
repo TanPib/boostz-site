@@ -21,7 +21,7 @@ import { renderBilling } from './billing.js?v=2026-10-19g';
 import { renderStudio } from './studio.js?v=2026-10-19g';
 import { renderProspection } from './prospection.js?v=2026-12-31a';
 import { renderAnnouncements } from './annonces.js?v=2026-12-10b';
-import { renderPostPub } from './post-pub.js?v=2027-01-02a';
+import { renderPostPub } from './post-pub.js?v=2027-01-02b';
 
 const REASONS = {
   fraud: 'Arnaque ou tentative de fraude',

@@ -8,7 +8,7 @@ import { el, dateShort } from './chrome.js';
 
 const pp = {
   status: 'idle', spots: [], kinds: {}, texts: [], search: null, error: null, seq: 0,
-  filter: 'a_poster', adding: false, editText: null, showTexts: false, urlFor: null, busy: new Set(), timer: 0,
+  filter: 'a_poster', adding: false, editText: null, showTexts: false, open: null, urlFor: null, busy: new Set(), timer: 0,
   drafts: {}, at: 0
 };
 
@@ -71,7 +71,13 @@ const patch = (s, body, ctx, message) => act(s.id, ctx, '/' + encodeURIComponent
 
 const PLACES = { discord: 'serveur', facebook: 'groupe', reddit: 'groupe' };
 const textOf = (key) => pp.texts.find((t) => t.key === key) || null;
-const fill = (body, s) => body.replaceAll('[JEU]', s.games || 'les cartes à collectionner').replaceAll('[LIEU]', PLACES[s.kind] || 'forum');
+// Discord et Reddit comprennent **gras** et <lien sans aperçu> ; ailleurs, ces
+// signes s'afficheraient tels quels : ils sont retirés.
+const markdown = (s) => s.kind === 'discord' || s.kind === 'reddit';
+const fill = (body, s) => {
+  const text = body.replaceAll('[JEU]', s.games || 'les cartes à collectionner').replaceAll('[LIEU]', PLACES[s.kind] || 'forum');
+  return markdown(s) ? text : text.replace(/\*\*(.+?)\*\*/g, '$1').replace(/<(https?:\/\/[^>\s]+)>/g, '$1');
+};
 const adOf = (s) => s.texts.map(textOf).filter(Boolean).map((t) => fill(t.body, s)).join('\n\n');
 const titleOf = (s) => s.texts.map(textOf).filter((t) => t && t.title).map((t) => t.title)[0] || null;
 
@@ -80,11 +86,11 @@ async function copy(text, message, ctx) {
     await navigator.clipboard.writeText(text);
     ctx.toast(message);
   } catch {
-    ctx.toast('Copie impossible : ouvre « Les textes » et copie à la main.', 'note');
+    ctx.toast('Copie impossible : sélectionne le message et copie-le à la main.', 'note');
   }
 }
 
-const btn = (text, onclick, extra = {}) => el('button', { class: 'bz-btn is-sm' + (extra.violet ? ' is-violet' : ''), type: 'button', text, disabled: Boolean(extra.disabled), onclick });
+const btn = (text, onclick, extra = {}) => el('button', { class: 'bz-btn is-sm' + (extra.violet ? ' is-violet' : ''), type: 'button', text, disabled: Boolean(extra.disabled), 'aria-expanded': extra.pressed === undefined ? null : String(extra.pressed), onclick });
 const field = (label, input) => el('label', { class: 'bz-stack', style: { gap: '4px' } }, el('span', { class: 'bz-small bz-muted', text: label }), input);
 const pill = (text, tone = 'is-grey') => el('span', { class: 'bz-pill ' + tone, text });
 
@@ -103,6 +109,38 @@ function urlForm(s, ctx) {
   btn('Annuler', () => { dropDraft(key); pp.urlFor = null; ctx.rerender(); })), key);
 }
 
+// Le message tel qu'il s'affichera : le gras en gras, les liens en entier.
+function rendered(text, s) {
+  if (!markdown(s)) return [text];
+  return text.replace(/<(https?:\/\/[^>\s]+)>/g, '$1').split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? el('b', { text: part }) : part));
+}
+
+function closePanel() {
+  pp.open = null;
+  if (pp.editText && pp.editText.startsWith('panel:')) pp.editText = null;
+}
+
+// Un message avant de le copier, avec ce qui le compose à modifier sur place.
+// Discord refuse un message de plus de 2 000 caractères sans Nitro.
+const DISCORD_MAX = 2000;
+function panel(s, what, ctx) {
+  const keys = what === 'demande' ? ['moderateurs'] : s.texts.filter((k) => textOf(k));
+  const editing = keys.find((k) => pp.editText === 'panel:' + k);
+  const box = { marginTop: '12px', border: '1px solid var(--line)', borderRadius: '14px', overflow: 'hidden' };
+  if (editing) return el('div', { class: 'pp-panel', style: box }, textForm(textOf(editing), ctx));
+  const message = what === 'demande' ? fill(textOf('moderateurs').body, s) : adOf(s);
+  const title = what === 'demande' ? null : titleOf(s);
+  const tooLong = s.kind === 'discord' && message.length > DISCORD_MAX;
+  return el('div', { class: 'pp-panel', style: { ...box, padding: '14px 16px' } },
+    title ? el('div', { style: { fontWeight: '700', marginBottom: '10px', overflowWrap: 'anywhere' }, text: title }) : null,
+    el('div', { class: 'pp-message', style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', lineHeight: '1.5' } }, rendered(message, s)),
+    tooLong ? el('div', { class: 'bz-msg is-err', role: 'alert', style: { marginTop: '12px' }, text: 'Trop long pour Discord : ' + message.length + ' caractères, 2 000 au plus.' }) : null,
+    el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '14px' } },
+      title ? btn('Copier le titre', () => copy(title, 'Titre copié.', ctx)) : null,
+      btn(what === 'demande' ? 'Copier la demande' : 'Copier l’annonce', () => copy(message, what === 'demande' ? 'Demande aux modérateurs copiée.' : 'Annonce copiée.', ctx), { violet: true }),
+      keys.map((k) => btn(keys.length === 1 ? 'Modifier' : 'Modifier : ' + textOf(k).label.toLowerCase(), () => { pp.editText = 'panel:' + k; ctx.rerender(); }))));
+}
+
 function row(s, ctx) {
   const busy = pp.busy.has(s.id);
   const posted = Boolean(s.posted_at);
@@ -110,8 +148,13 @@ function row(s, ctx) {
   const check = (label, on, onchange) => el('label', { class: 'bz-small', style: { display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: '700', minHeight: '32px' } },
     el('input', { type: 'checkbox', checked: on, disabled: busy, onchange, 'aria-label': label + ' : ' + s.name, style: { width: '18px', height: '18px', flex: 'none', accentColor: '#7C3AED', cursor: 'pointer' } }),
     el('span', { text: label }));
-  const title = titleOf(s);
-  const ad = adOf(s);
+  const isOpen = (what) => Boolean(pp.open && pp.open.id === s.id && pp.open.what === what);
+  const toggle = (what) => {
+    const next = isOpen(what) ? null : { id: s.id, what };
+    closePanel();
+    pp.open = next;
+    ctx.rerender();
+  };
   return el('div', { class: 'pp-row', style: { padding: '14px 16px', borderTop: '1px solid var(--line)' } },
     el('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px 8px' } },
       el('a', { href: s.url, target: '_blank', rel: 'noopener noreferrer', style: { fontFamily: 'var(--font-ui)', fontWeight: '700', overflowWrap: 'anywhere', opacity: discarded ? '.6' : '1' }, text: s.name + ' ↗' }),
@@ -123,15 +166,15 @@ function row(s, ctx) {
     s.note ? el('div', { class: 'bz-small bz-muted', style: { marginTop: '4px', overflowWrap: 'anywhere' }, text: s.note }) : null,
     discarded ? null : el('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '4px 18px', marginTop: '8px' } },
       s.ask_first ? check(s.asked_at ? 'Accord demandé le ' + dateShort(s.asked_at) : 'Accord demandé', Boolean(s.asked_at), () => patch(s, { asked: !s.asked_at }, ctx)) : null,
-      check(posted ? 'Post effectué le ' + dateShort(s.posted_at) : 'Post effectué', posted, () => patch(s, { posted: !posted }, ctx, posted ? 'Remis dans « À poster ».' : 'Rangé dans « Postés ».')),
+      check(posted ? 'Post effectué le ' + dateShort(s.posted_at) : 'Post effectué', posted, () => { closePanel(); patch(s, { posted: !posted }, ctx, posted ? 'Remis dans « À poster ».' : 'Rangé dans « Postés ».'); }),
       s.post_url ? el('a', { class: 'bz-small', href: s.post_url, target: '_blank', rel: 'noopener noreferrer', text: 'Voir le post ↗' }) : null),
     pp.urlFor === s.id ? urlForm(s, ctx) : el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '10px' } },
-      !discarded && !posted && s.ask_first && textOf('moderateurs') ? btn('Copier la demande', () => copy(fill(textOf('moderateurs').body, s), 'Demande aux modérateurs copiée.', ctx), { violet: !s.asked_at }) : null,
-      !discarded && title ? btn('Copier le titre', () => copy(title, 'Titre copié.', ctx)) : null,
-      !discarded && ad ? btn('Copier l’annonce', () => copy(ad, 'Annonce copiée.', ctx), { violet: !posted && (!s.ask_first || Boolean(s.asked_at)) }) : null,
+      !discarded && !posted && s.ask_first && textOf('moderateurs') ? btn('Voir la demande', () => toggle('demande'), { violet: !s.asked_at, pressed: isOpen('demande') }) : null,
+      !discarded && adOf(s) ? btn('Voir l’annonce', () => toggle('annonce'), { violet: !posted && (!s.ask_first || Boolean(s.asked_at)), pressed: isOpen('annonce') }) : null,
       posted && !discarded ? btn(s.post_url ? 'Changer le lien' : 'Ajouter le lien du post', () => { pp.urlFor = s.id; ctx.rerender(); }) : null,
       discarded ? btn('Remettre dans la liste', () => patch(s, { discarded: false }, ctx, 'Remis dans la liste.'), { disabled: busy })
-        : posted ? null : btn('Écarter', () => patch(s, { discarded: true }, ctx, 'Écarté : la recherche ne le reproposera pas.'), { disabled: busy })));
+        : posted ? null : btn('Écarter', () => { closePanel(); patch(s, { discarded: true }, ctx, 'Écarté : la recherche ne le reproposera pas.'); }, { disabled: busy })),
+    !discarded && pp.open && pp.open.id === s.id ? panel(s, pp.open.what, ctx) : null);
 }
 
 function addForm(ctx) {
@@ -170,17 +213,21 @@ function addForm(ctx) {
 }
 
 function textCard(t, ctx) {
-  const key = 'text-' + t.key;
-  const path = '/texts/' + encodeURIComponent(t.key);
-  if (pp.editText !== t.key) {
-    return el('div', { style: { padding: '14px 16px', borderTop: '1px solid var(--line)' } },
+  if (pp.editText === 'list:' + t.key) return textForm(t, ctx);
+  return el('div', { style: { padding: '14px 16px', borderTop: '1px solid var(--line)' } },
       el('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' } },
         el('b', { class: 'bz-small', style: { flex: '1' }, text: t.label }),
         t.edited ? pill('Corrigé', 'is-violet') : null,
-        btn('Modifier', () => { pp.editText = t.key; ctx.rerender(); })),
+        btn('Modifier', () => { pp.editText = 'list:' + t.key; ctx.rerender(); })),
       t.title ? el('div', { class: 'bz-small', style: { marginTop: '6px', fontWeight: '700' }, text: t.title }) : null,
       el('div', { class: 'bz-small bz-muted', style: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', marginTop: '6px' }, text: t.body }));
-  }
+}
+
+// La correction vaut partout où le texte sert : elle le dit.
+function textForm(t, ctx) {
+  const key = 'text-' + t.key;
+  const path = '/texts/' + encodeURIComponent(t.key);
+  const used = pp.spots.filter((s) => !s.discarded_at && (t.key === 'moderateurs' ? s.ask_first : s.texts.includes(t.key))).length;
   const title = t.title === null ? null : el('input', { class: 'bz-input', maxlength: '200', value: t.title });
   const body = el('textarea', { class: 'bz-input', rows: '12', maxlength: '6000', required: true });
   body.value = t.body;
@@ -203,7 +250,9 @@ function textCard(t, ctx) {
       }
     }
   },
-  el('b', { class: 'bz-small', text: t.label }),
+  el('div', {},
+    el('b', { class: 'bz-small', text: t.label }),
+    el('div', { class: 'bz-tiny bz-muted', text: (used > 1 ? 'Sert à ' + used + ' endroits : le changement vaut pour tous.' : 'Sert à un seul endroit.') + (/\[(JEU|LIEU)\]/.test(t.body) ? ' [JEU] et [LIEU] sont remplacés tout seuls.' : '') })),
   title ? field('Titre', title) : null,
   field('Texte', body),
   el('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '8px', justifyContent: 'flex-end' } },
@@ -277,7 +326,7 @@ export function renderPostPub(ctx) {
   const tabs = el('div', { class: 'bz-tabs', role: 'tablist', 'aria-label': 'Filtrer les endroits', style: { flex: '1 1 320px', minWidth: '0' } },
     FILTERS.map(([id, label, test]) => el('button', {
       class: 'bz-tab', type: 'button', role: 'tab', 'aria-selected': String(pp.filter === id),
-      onclick: () => { pp.filter = id; ctx.rerender(); }
+      onclick: () => { closePanel(); pp.filter = id; ctx.rerender(); }
     }, label, el('span', { class: 'bz-count', text: String(pp.spots.filter(test).length) }))));
   const groups = Object.entries(pp.kinds).map(([kind, label]) => {
     const items = shown.filter((s) => s.kind === kind);
@@ -290,14 +339,10 @@ export function renderPostPub(ctx) {
     searchCard(ctx),
     el('div', { style: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '10px', marginTop: '16px' } },
       tabs,
+      btn('Modifier les textes', () => { pp.showTexts = !pp.showTexts; if (!pp.showTexts && (pp.editText || '').startsWith('list:')) pp.editText = null; ctx.rerender(); }, { pressed: pp.showTexts }),
       btn('Ajouter un endroit', () => { pp.adding = !pp.adding; ctx.rerender(); }, { violet: true })),
     pp.adding ? addForm(ctx) : null,
-    groups.length ? groups : el('p', { class: 'bz-small bz-muted', style: { padding: '24px 0', textAlign: 'center' }, text: pp.filter === 'a_poster' ? 'Tout est posté.' : 'Rien ici.' }),
-    el('section', { class: 'bz-card', style: { padding: '0', overflow: 'hidden', marginTop: '20px' } },
-      el('button', {
-        class: 'adm-list-head', type: 'button', 'aria-expanded': String(pp.showTexts),
-        style: { display: 'flex', width: '100%', alignItems: 'center', border: '0', background: 'none', color: 'inherit', cursor: 'pointer', textAlign: 'left' },
-        onclick: () => { pp.showTexts = !pp.showTexts; pp.editText = null; ctx.rerender(); }
-      }, el('span', { style: { flex: '1' }, text: 'Les textes' }), el('span', { 'aria-hidden': 'true', text: pp.showTexts ? '▾' : '▸' })),
-      pp.showTexts ? pp.texts.map((t) => textCard(t, ctx)) : null));
+    pp.showTexts ? el('section', { class: 'bz-card', style: { padding: '0', overflow: 'hidden', marginTop: '12px' } },
+      el('div', { class: 'adm-list-head', text: 'Les textes' }), pp.texts.map((t) => textCard(t, ctx))) : null,
+    groups.length ? groups : el('p', { class: 'bz-small bz-muted', style: { padding: '24px 0', textAlign: 'center' }, text: pp.filter === 'a_poster' ? 'Tout est posté.' : 'Rien ici.' }));
 }
