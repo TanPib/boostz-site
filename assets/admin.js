@@ -21,6 +21,7 @@ import { renderBilling } from './billing.js?v=2026-10-19g';
 import { renderStudio } from './studio.js?v=2026-10-19g';
 import { renderProspection } from './prospection.js?v=2026-12-31a';
 import { renderAnnouncements } from './annonces.js?v=2026-12-10b';
+import { renderPostPub } from './post-pub.js?v=2027-01-02a';
 
 const REASONS = {
   fraud: 'Arnaque ou tentative de fraude',
@@ -181,7 +182,7 @@ const pill = (map, key) => {
 const shortId = (id) => '#' + String(id).slice(-6).toUpperCase();
 
 // Le nom de chaque section, dans l'en-tête et la barre d'onglets du téléphone.
-const SECTIONS = { home: 'Accueil', users: 'Utilisateurs', revenue: 'Revenus', billing: 'Facturation', studio: 'Sites web', prospection: 'Prospection', reports: 'Signalements', support: 'Support', announcements: 'Annonces', venues: 'Boutiques', ideas: 'Idées', agent: 'Agent', journal: 'Journal', data: 'Data', sources: 'Sources', beta: 'Bêta', todo: 'Todo', audience: 'Audience', crashes: 'Plantages', scans: 'Scans', more: 'Plus' };
+const SECTIONS = { home: 'Accueil', users: 'Utilisateurs', revenue: 'Revenus', billing: 'Facturation', studio: 'Sites web', prospection: 'Prospection', reports: 'Signalements', support: 'Support', announcements: 'Annonces', 'post-pub': 'Post pub', venues: 'Boutiques', ideas: 'Idées', agent: 'Agent', journal: 'Journal', data: 'Data', sources: 'Sources', beta: 'Bêta', todo: 'Todo', audience: 'Audience', crashes: 'Plantages', scans: 'Scans', more: 'Plus' };
 
 // Icônes en trait, même famille que celles de l'app (épaisseur 2, bouts ronds).
 const ICONS = {
@@ -211,6 +212,8 @@ const ICONS = {
   announcements: 'M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0',
   // Un porte-voix, pour la prospection des boutiques.
   prospection:'M3 10v4a1 1 0 0 0 1 1h3l6 4V5L7 9H4a1 1 0 0 0-1 1ZM17 9a4 4 0 0 1 0 6M19.5 6.5a8 8 0 0 1 0 11',
+  // Une bulle et un plus, pour les annonces à poster ailleurs.
+  'post-pub': 'M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H13l-5 4v-4H5.5A1.5 1.5 0 0 1 4 14.5ZM12 7v6M9 10h6',
   // Un globe, pour l'activité sites web de l'EI.
   studio: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18ZM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z',
   // Un reçu, pour la facturation des partenaires.
@@ -2212,7 +2215,7 @@ const NAV = [
   ['', [['home', 'h']]],
   ['Pilotage', [['todo', 't'], ['audience', 'a'], ['revenue', 'r'], ['billing', 'f']]],
   ['Membres', [['users', 'u'], ['reports', 's'], ['support', 'p'], ['announcements', 'n']]],
-  ['Contenus', [['venues', 'b'], ['prospection', 'o'], ['ideas', 'i'], ['sources', 'c'], ['data', 'd']]],
+  ['Contenus', [['venues', 'b'], ['prospection', 'o'], ['post-pub', 'x'], ['ideas', 'i'], ['sources', 'c'], ['data', 'd']]],
   ['Outils', [['crashes', 'l'], ['scans', 'v'], ['agent', 'e'], ['journal', 'j'], ['beta', 'k']]],
   // L'activité de création de sites de l'EI, sans lien avec l'appli.
   ['Hors appli', [['studio', 'w']]]
@@ -2303,7 +2306,7 @@ function goTo(tab) {
 // ces pages est affichée. Les badges des demandes de boutiques en attente, des idées jamais
 // ouvertes et des points rouges de Data remontent sur « Plus », faute de place
 // à eux.
-const MORE_TABS = ['todo', 'revenue', 'billing', 'studio', 'audience', 'announcements', 'venues', 'prospection', 'ideas', 'agent', 'journal', 'data', 'sources', 'crashes', 'scans', 'beta'];
+const MORE_TABS = ['todo', 'revenue', 'billing', 'studio', 'audience', 'announcements', 'venues', 'prospection', 'post-pub', 'ideas', 'agent', 'journal', 'data', 'sources', 'crashes', 'scans', 'beta'];
 function bottomNav(openReports, pending) {
   const item = (id, badge, onclick) => el('button', {
     class: 'adm-nav-item', type: 'button', onclick: onclick || (() => goTo(id)),
@@ -2362,6 +2365,7 @@ function render() {
         : state.tab === 'agent' ? renderAgent()
           : state.tab === 'studio' ? renderStudio({ me: state.me, rerender: () => { if (state.tab === 'studio') render(); }, toast, ask })
           : state.tab === 'prospection' ? renderProspection({ me: state.me, rerender: () => { if (state.tab === 'prospection') render(); }, toast, ask, phone })
+          : state.tab === 'post-pub' ? renderPostPub({ rerender: () => { if (state.tab === 'post-pub') render(); }, toast, ask })
           : state.tab === 'announcements' ? renderAnnouncements({ me: state.me, rerender: () => { if (state.tab === 'announcements') render(); }, toast, ask })
           : state.tab === 'billing' ? renderBilling({ me: state.me, rerender: () => { if (state.tab === 'billing') render(); }, toast, ask })
           : state.tab === 'revenue' ? el('div', {}, renderRevenue({ users: state.users, phone, rerender: () => { if (state.tab === 'revenue') render(); }, toast, ask }), passOfferCard({ rerender: () => { if (state.tab === 'revenue') render(); } }))
@@ -2384,7 +2388,7 @@ function render() {
   const title = wide && state.tab !== 'home' ? el('h1', { class: 'bz-h2 adm-section-title', text: SECTIONS[state.tab] }) : null;
   const tabs = phone || wide ? null : el('div', { class: 'bz-tabs', role: 'tablist', 'aria-label': 'Sections de la console', style: { marginBottom: '20px' } },
     tab('home'), tab('todo', c.todo), tab('users'), tab('revenue'), tab('billing'), tab('studio'), tab('audience'),
-    tab('reports', c.reports), tab('support', c.tickets), tab('announcements'), tab('venues', c.venues), tab('prospection'), tab('ideas', c.ideas),
+    tab('reports', c.reports), tab('support', c.tickets), tab('announcements'), tab('venues', c.venues), tab('prospection'), tab('post-pub'), tab('ideas', c.ideas),
     tab('agent'), tab('journal'),
     tab('data', c.data, 'is-red'),
     // Le compteur dit combien de coupures sont en cours : en rouge, parce
@@ -2416,7 +2420,7 @@ function render() {
 const DEEP_LINK_KEY = 'boostz.adminDeepLink';
 // Les alertes sans fiche (pannes, remboursements, factures, plantages) mènent
 // à leur onglet : #data, #revenue, #billing, #studio, #crashes, #scans.
-const DEEP_TABS = { support: 'support', reports: 'reports', venues: 'venues', ideas: 'ideas', data: 'data', revenue: 'revenue', billing: 'billing', studio: 'studio', crashes: 'crashes', scans: 'scans', prospection: 'prospection', annonces: 'announcements' };
+const DEEP_TABS = { support: 'support', reports: 'reports', venues: 'venues', ideas: 'ideas', data: 'data', revenue: 'revenue', billing: 'billing', studio: 'studio', crashes: 'crashes', scans: 'scans', prospection: 'prospection', annonces: 'announcements', 'post-pub': 'post-pub' };
 
 function rememberDeepLink() {
   try { if (location.hash.length > 1) sessionStorage.setItem(DEEP_LINK_KEY, location.hash); } catch {}
